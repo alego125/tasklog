@@ -385,7 +385,7 @@ test('deadline colors stay independent inside projects, tasks and meetings in bo
       await expect(page.locator('#task-1')).toHaveCount(1, { timeout: 500 })
     }).toPass({ timeout: 5000 })
     await expect(page.locator('#project-1')).toHaveAttribute('data-alert', 'overdue')
-    await expect(page.locator('#project-1')).toHaveCSS('background-color', await tokenColor('--status-overdue-bg'))
+    await expect(page.locator('#project-1')).toHaveCSS('background-color', await tokenColor('--project-overdue-bg'))
     await expect(page.locator('.project-title-row .project-deadline-count.overdue')).toHaveText('1 vencida')
     await expect(page.locator('.project-title-row .project-deadline-count.warning')).toHaveText('1 por vencer')
     await checkRows()
