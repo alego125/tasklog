@@ -16,7 +16,6 @@ const S = {
     width: '100%',
     boxSizing: 'border-box',
   },
-  inputFocus: { border: '1px solid #6366f1' },
   label: {
     fontSize: 13,
     color: 'var(--text-secondary)',
@@ -87,13 +86,13 @@ export default function ProfileScreen({ user, onSave, onClose }) {
             width: 44,
             height: 44,
             borderRadius: '50%',
-            background: 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+            background: 'var(--btn-primary)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             fontSize: 18,
             fontWeight: 700,
-            color: 'white',
+            color: 'var(--btn-primary-text)',
             flexShrink: 0,
           }}
         >
@@ -203,12 +202,12 @@ export default function ProfileScreen({ user, onSave, onClose }) {
         {error && (
           <div
             style={{
-              background: '#2d0a0a',
-              border: '1px solid #dc2626',
+              background: 'var(--status-overdue-bg)',
+              border: '1px solid var(--status-overdue)',
               borderRadius: 8,
               padding: '10px 14px',
               fontSize: 13,
-              color: '#ef4444',
+              color: 'var(--status-overdue)',
             }}
           >
             {error}
@@ -217,12 +216,12 @@ export default function ProfileScreen({ user, onSave, onClose }) {
         {success && (
           <div
             style={{
-              background: '#052e16',
-              border: '1px solid #16a34a',
+              background: 'var(--status-done-bg)',
+              border: '1px solid var(--status-done)',
               borderRadius: 8,
               padding: '10px 14px',
               fontSize: 13,
-              color: '#4ade80',
+              color: 'var(--status-done)',
             }}
           >
             <Icon name="check" size={15} /> Perfil actualizado correctamente
@@ -257,9 +256,9 @@ export default function ProfileScreen({ user, onSave, onClose }) {
           onClick={handleSave}
           disabled={loading}
           style={{
-            background: 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+            background: 'var(--btn-primary)',
             border: 'none',
-            color: 'white',
+            color: 'var(--btn-primary-text)',
             padding: '9px 20px',
             borderRadius: 8,
             cursor: 'pointer',

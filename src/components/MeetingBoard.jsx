@@ -904,12 +904,12 @@ export default function MeetingBoard({ meeting, onBack }) {
                   </span>
                   <span
                     style={{
-                      background: '#451a03',
-                      border: '1px solid #92400e',
+                      background: 'var(--status-warning-bg)',
+                      border: '1px solid var(--status-warning)',
                       borderRadius: 20,
                       padding: '1px 9px',
                       fontSize: 11,
-                      color: '#fbbf24',
+                      color: 'var(--status-warning)',
                     }}
                   >
                     <Icon name="archive" size={15} /> Archivado
@@ -924,14 +924,14 @@ export default function MeetingBoard({ meeting, onBack }) {
                         {
                           title: '↩ Confirmar restauración',
                           okLabel: 'Restaurar',
-                          okColor: '#059669',
+                          okColor: 'var(--brand-slate)',
                         },
                       )
                     }
                     style={{
-                      background: '#065f46',
-                      border: '1px solid #059669',
-                      color: '#34d399',
+                      background: 'var(--status-done-bg)',
+                      border: '1px solid var(--status-done)',
+                      color: 'var(--status-done)',
                       padding: '6px 14px',
                       borderRadius: 7,
                       cursor: 'pointer',

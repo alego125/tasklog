@@ -1,28 +1,31 @@
 :root {
-  --bg-base: #f5f8f7;
+  --brand-lime: #b8cd00;
+  --brand-slate: #474e6b;
+  --btn-primary-hover: #a5b900;
+  --bg-base: #f4f5f6;
   --bg-surface: #fff;
-  --bg-elevated: #f0f5f3;
-  --bg-hover: #e8f2ee;
-  --border: #dbe5e0;
-  --border-soft: #e4ebe7;
-  --text-primary: #192f29;
-  --text-secondary: #465f55;
-  --text-muted: #566d61;
-  --text-faint: #5a7063;
+  --bg-elevated: #ecedf0;
+  --bg-hover: #e2e4e9;
+  --border: #c7cad1;
+  --border-soft: #dfe1e5;
+  --text-primary: #23283a;
+  --text-secondary: var(--brand-slate);
+  --text-muted: #535a6e;
+  --text-faint: #585e6c;
   --input-bg: #fff;
-  --accent: #087b60;
-  --accent-deep: #08664f;
+  --accent: var(--brand-slate);
+  --accent-deep: #333a57;
   --header-bg: #fff;
-  --splash-bg: #f5f8f7;
-  --text-content: #283e34;
-  --task-title: #20382d;
-  --btn-primary: #087b60;
-  --btn-primary-text: #fff;
-  --project-note-button-bg: #e0f3eb;
-  --project-note-button-hover: #cceade;
-  --project-note-button-ink: #125442;
-  --status-done-bg: #e8f6ee;
-  --overview-done-bg: #b7ebcd;
+  --splash-bg: #f4f5f6;
+  --text-content: #363d54;
+  --task-title: #30374e;
+  --btn-primary: var(--brand-lime);
+  --btn-primary-text: #252900;
+  --project-note-button-bg: #eaecf2;
+  --project-note-button-hover: #dce0eb;
+  --project-note-button-ink: #383f59;
+  --status-done-bg: #edf2cf;
+  --overview-done-bg: #e1eb95;
   --project-overdue-bg: #ffa6af;
   --project-warning-bg: #ffed77;
   --deadline-overdue-accent: #c51032;
@@ -31,42 +34,43 @@
   --task-warning-bg: #ffe047;
   --task-overdue-ink: #630c20;
   --task-warning-ink: #593400;
-  --task-meta-ink: #2d392f;
+  --task-meta-ink: #333344;
   --status-overdue-bg: #fff0f1;
   --status-warning-bg: #fff4db;
-  --status-ok-bg: #eef3f1;
-  --status-done: #176b4e;
+  --status-ok-bg: #eceef1;
+  --status-done: #415000;
   --status-overdue: #b3323f;
   --status-warning: #87530a;
-  --status-ok: #526660;
-  --shadow: 0 6px 24px #193e2c08;
+  --status-ok: #4b5268;
+  --shadow: 0 6px 24px #252a400c;
   color-scheme: light;
 }
 .dark {
-  --bg-base: #101a16;
-  --bg-surface: #18251e;
-  --bg-elevated: #203027;
-  --bg-hover: #293c30;
-  --border: #354c3d;
-  --border-soft: #2d4235;
-  --text-primary: #e7f3ec;
-  --text-secondary: #bfd2c5;
-  --text-muted: #a4bcae;
-  --text-faint: #a0b6a9;
-  --input-bg: #18251e;
-  --accent: #8ae0bb;
-  --accent-deep: #a2edcd;
-  --header-bg: #18251e;
-  --splash-bg: #101a16;
-  --text-content: #d5e7da;
-  --task-title: #e7f3ec;
-  --btn-primary: #8ae0bb;
-  --btn-primary-text: #10231a;
-  --project-note-button-bg: #294e43;
-  --project-note-button-hover: #365f53;
-  --project-note-button-ink: #e1fff1;
-  --status-done-bg: #1e352b;
-  --overview-done-bg: #23583b;
+  --btn-primary-hover: #ccdf37;
+  --bg-base: #171a25;
+  --bg-surface: #222638;
+  --bg-elevated: #2b3045;
+  --bg-hover: #343a52;
+  --border: #535973;
+  --border-soft: #393e55;
+  --text-primary: #f0f1f6;
+  --text-secondary: #d4d7e4;
+  --text-muted: #b9bdcc;
+  --text-faint: #a6aaaa;
+  --input-bg: #222638;
+  --accent: #d1e34a;
+  --accent-deep: #e5f476;
+  --header-bg: #222638;
+  --splash-bg: #171a25;
+  --text-content: #e0e2eb;
+  --task-title: #f0f1f6;
+  --btn-primary: var(--brand-lime);
+  --btn-primary-text: #252900;
+  --project-note-button-bg: #363d58;
+  --project-note-button-hover: #454d69;
+  --project-note-button-ink: #e5e8f4;
+  --status-done-bg: #303711;
+  --overview-done-bg: #464f12;
   --project-overdue-bg: #732035;
   --project-warning-bg: #614500;
   --deadline-overdue-accent: #ff647a;
@@ -75,14 +79,14 @@
   --task-warning-bg: #735100;
   --task-overdue-ink: #ffe0e5;
   --task-warning-ink: #fff0ae;
-  --task-meta-ink: #f4f6ef;
+  --task-meta-ink: #f2f1f6;
   --status-overdue-bg: #382429;
   --status-warning-bg: #342d20;
-  --status-ok-bg: #25372d;
-  --status-done: #a0e0bb;
+  --status-ok-bg: #30364b;
+  --status-done: #e4f277;
   --status-overdue: #ffabb5;
   --status-warning: #f3ce82;
-  --status-ok: #b8cbc1;
+  --status-ok: #c5cbdd;
   --shadow: 0 6px 24px #0002;
   color-scheme: dark;
 }
@@ -695,7 +699,7 @@ svg {
   border-color: var(--btn-primary);
 }
 .project-create-task:hover {
-  background: var(--accent-deep);
+  background: var(--btn-primary-hover);
 }
 .project-create-note {
   background: var(--project-note-button-bg);
@@ -881,7 +885,7 @@ svg {
   overflow: visible;
 }
 .ft-dialog::backdrop {
-  background: #0e211b88;
+  background: #171a2588;
   backdrop-filter: blur(3px);
 }
 .ft-dialog > .ft-modal-inner {
@@ -942,7 +946,7 @@ svg {
 .drawer-backdrop {
   position: fixed;
   inset: 76px 0 0;
-  background: #10251b77;
+  background: #171a2577;
   border: 0;
   z-index: 75;
 }
@@ -1276,23 +1280,23 @@ svg {
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 100dvh;
-  background: #fff;
+  background: var(--bg-surface);
 }
 .auth-story {
   display: flex;
   flex-direction: column;
-  background: #eaf3ed;
+  background: var(--bg-elevated);
   padding: 38px 55px;
-  color: #193c2c;
+  color: var(--text-primary);
   position: relative;
   overflow: hidden;
 }
 .auth-story .brand {
-  color: #193c2c;
+  color: var(--text-primary);
 }
 .auth-story .brand-symbol {
-  background: #087b60;
-  color: white;
+  background: var(--btn-primary);
+  color: var(--btn-primary-text);
 }
 .auth-story-content {
   margin: auto 0;
@@ -1303,7 +1307,7 @@ svg {
   font-size: 9px;
   letter-spacing: 2.3px;
   font-weight: 700;
-  color: #3b6a54;
+  color: var(--text-secondary);
 }
 .auth-story h1 {
   font-size: clamp(36px, 3.6vw, 56px);
@@ -1314,16 +1318,16 @@ svg {
 }
 .auth-story p {
   font-size: 13px;
-  color: #4b6b5a;
+  color: var(--text-secondary);
   line-height: 1.9;
 }
 .auth-preview {
-  background: #ffffffd9;
-  border: 1px solid #d6e6da;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
   border-radius: 13px;
   padding: 21px;
   margin-top: 36px;
-  box-shadow: 0 18px 40px #254f3910;
+  box-shadow: 0 18px 40px #252a4010;
   transform: rotate(-2deg);
   max-width: 380px;
 }
@@ -1333,7 +1337,7 @@ svg {
   justify-content: space-between;
   font-size: 12px;
   font-weight: 700;
-  color: #234233;
+  color: var(--text-content);
 }
 .preview-heading > span {
   display: flex;
@@ -1342,20 +1346,20 @@ svg {
 }
 .preview-progress {
   height: 5px;
-  background: #e4eee7;
+  background: var(--bg-hover);
   border-radius: 4px;
   margin-top: 20px;
   overflow: hidden;
 }
 .preview-progress span {
   display: block;
-  background: #087b60;
+  background: var(--brand-lime);
   height: 100%;
   width: 67%;
 }
 .preview-caption {
   font-size: 9px;
-  color: #5c7465;
+  color: var(--text-muted);
   display: flex;
   justify-content: space-between;
   margin: 7px 0 14px;
@@ -1366,20 +1370,20 @@ svg {
   gap: 10px;
   font-size: 11px;
   padding: 11px 0;
-  border-top: 1px solid #eaf0eb;
-  color: #234233;
+  border-top: 1px solid var(--border-soft);
+  color: var(--text-content);
 }
 .preview-task.complete > svg {
-  color: #087b60;
+  color: var(--accent);
 }
 .preview-task.complete > span {
   text-decoration: line-through;
-  color: #6a7b70;
+  color: var(--text-muted);
 }
 .preview-pill {
   margin-left: auto;
-  background: #fff2d5;
-  color: #805211;
+  background: var(--status-warning-bg);
+  color: var(--status-warning);
   border-radius: 4px;
   padding: 3px 6px;
   font-size: 8px;
@@ -1387,17 +1391,17 @@ svg {
 }
 .preview-note {
   font-size: 9px;
-  color: #5c7465;
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   gap: 7px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid #eaf0eb;
+  border-top: 1px solid var(--border-soft);
 }
 .auth-story-footer {
   font-size: 10px;
-  color: #526e5c;
+  color: var(--text-muted);
 }
 .auth-form-area {
   display: flex;
@@ -1412,7 +1416,7 @@ svg {
 .auth-welcome {
   font-size: 8px;
   letter-spacing: 1.8px;
-  color: #087b60;
+  color: var(--accent);
   font-weight: 700;
 }
 .auth-form-wrap h2 {
@@ -1446,7 +1450,7 @@ svg {
 }
 .auth-tabs button[aria-pressed='true'] {
   background: var(--bg-surface);
-  box-shadow: 0 2px 5px #193c2c0d;
+  box-shadow: 0 2px 5px #252a400d;
   color: var(--text-primary);
 }
 .auth-form {

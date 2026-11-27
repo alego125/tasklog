@@ -384,7 +384,7 @@ export default function MeetingsView({
                       {
                         title: '↩ Reabrir reunión',
                         okLabel: 'Reabrir',
-                        okColor: '#059669',
+                        okColor: 'var(--brand-slate)',
                       },
                     )
                   }

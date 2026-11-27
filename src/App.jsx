@@ -99,7 +99,7 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
   })
   const [newProjOpen, setNewProjOpen] = useState(false)
   const [newProjName, setNewProjName] = useState('')
-  const [newProjColor, setNewProjColor] = useState('#22c55e')
+  const [newProjColor, setNewProjColor] = useState(COLORS[0])
   const [archiveView, setArchiveView] = useState(false)
   const [membersModal, setMembersModal] = useState(null)
   const [restoreOpen, setRestoreOpen] = useState(false)
@@ -755,7 +755,7 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
               marginBottom: 20,
             }}
           >
-            <span style={{ fontSize: 18, fontWeight: 700, color: '#fbbf24' }}>
+            <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--status-warning)' }}>
               <Icon name="archive" size={15} /> Proyectos Archivados
             </span>
             {proj.archiveError && (
@@ -845,12 +845,12 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
                   </span>
                   <span
                     style={{
-                      background: '#451a03',
-                      border: '1px solid #92400e',
+                      background: 'var(--status-warning-bg)',
+                      border: '1px solid var(--status-warning)',
                       borderRadius: 20,
                       padding: '1px 9px',
                       fontSize: 11,
-                      color: '#fbbf24',
+                      color: 'var(--status-warning)',
                     }}
                   >
                     <Icon name="archive" size={15} /> Archivado
@@ -865,14 +865,14 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
                         {
                           title: '↩ Confirmar restauración',
                           okLabel: 'Restaurar',
-                          okColor: '#059669',
+                          okColor: 'var(--brand-slate)',
                         },
                       )
                     }
                     style={{
-                      background: '#065f46',
-                      border: '1px solid #059669',
-                      color: '#34d399',
+                      background: 'var(--status-done-bg)',
+                      border: '1px solid var(--status-done)',
+                      color: 'var(--status-done)',
                       padding: '6px 14px',
                       borderRadius: 7,
                       cursor: 'pointer',
@@ -1207,7 +1207,7 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
               <div
                 style={{
                   background: 'var(--bg-hover)',
-                  border: '1px solid #4338ca44',
+                  border: '1px solid var(--border)',
                   borderRadius: 12,
                   marginBottom: 18,
                   overflow: 'hidden',
@@ -1217,23 +1217,23 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
                   style={{
                     padding: '12px 16px',
                     borderBottom: '1px solid var(--border)',
-                    background: '#1e1b4b44',
+                    background: 'var(--bg-elevated)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
                   }}
                 >
                   <span
-                    style={{ fontSize: 13, fontWeight: 700, color: '#818cf8' }}
+                    style={{ fontSize: 13, fontWeight: 700, color: 'var(--accent)' }}
                   >
                     <Icon name="search" size={15} /> Resultados en bitácoras
                   </span>
                   <span
                     style={{
                       fontSize: 12,
-                      color: '#4338ca',
-                      background: '#1e1b4b',
-                      border: '1px solid #4338ca',
+                      color: 'var(--accent)',
+                      background: 'var(--bg-elevated)',
+                      border: '1px solid var(--accent)',
                       borderRadius: 20,
                       padding: '1px 8px',
                     }}
@@ -1253,7 +1253,7 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
                     key={`pnote-${note.id}`}
                     style={{
                       padding: '10px 16px',
-                      borderBottom: '1px solid #1e293b22',
+                      borderBottom: '1px solid var(--border-soft)',
                       display: 'flex',
                       alignItems: 'flex-start',
                       gap: 12,
@@ -1288,8 +1288,8 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
                         <span>·</span>
                         <span
                           style={{
-                            background: '#1e1b4b',
-                            color: '#818cf8',
+                            background: 'var(--bg-elevated)',
+                            color: 'var(--accent)',
                             padding: '1px 7px',
                             borderRadius: 10,
                             fontSize: 10,
@@ -1352,7 +1352,7 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
                       key={`tcomm-${c.id}`}
                       style={{
                         padding: '10px 16px',
-                        borderBottom: '1px solid #1e293b22',
+                        borderBottom: '1px solid var(--border-soft)',
                         display: 'flex',
                         alignItems: 'flex-start',
                         gap: 12,
@@ -1400,8 +1400,8 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
                           <span>·</span>
                           <span
                             style={{
-                              background: '#0f2a1e',
-                              color: '#4ade80',
+                              background: 'var(--status-done-bg)',
+                              color: 'var(--status-done)',
                               padding: '1px 7px',
                               borderRadius: 10,
                               fontSize: 10,
@@ -1685,9 +1685,9 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
                           <span
                             style={{
                               background:
-                                n._kind === 'tarea' ? '#0f2a1e' : '#1e1b4b',
+                                n._kind === 'tarea' ? 'var(--status-done-bg)' : 'var(--bg-elevated)',
                               color:
-                                n._kind === 'tarea' ? '#4ade80' : '#818cf8',
+                                n._kind === 'tarea' ? 'var(--status-done)' : 'var(--accent)',
                               padding: '1px 7px',
                               borderRadius: 10,
                               fontSize: 10,

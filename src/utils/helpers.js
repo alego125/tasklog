@@ -28,14 +28,14 @@ export const STATUS = {
 }
 
 export const COLORS = [
-  '#7a9e7e',
-  '#c4784a',
-  '#4a8ea0',
-  '#9a7a5a',
-  '#887ab0',
-  '#4a8a70',
-  '#b07840',
-  '#7a8a4a',
+  '#474e6b',
+  '#737d00',
+  '#a6aaaa',
+  '#697494',
+  '#9094a9',
+  '#58616e',
+  '#b8cd00',
+  '#626b42',
 ]
 
 export const PRIORITY = {

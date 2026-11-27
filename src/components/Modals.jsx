@@ -2,7 +2,7 @@ import Icon from './Icon.jsx'
 import { activateOnKeyboard } from '../utils/accessibility.js'
 import Dialog from './Dialog.jsx'
 import { useState } from 'react'
-import { fmtDate, PRIORITY, localDate } from '../utils/helpers.js'
+import { COLORS, fmtDate, PRIORITY, localDate } from '../utils/helpers.js'
 
 const S = {
   input: {
@@ -57,19 +57,6 @@ const S = {
     gap: 4,
   },
 }
-
-const COLORS = [
-  '#7a9e7e',
-  '#c4784a',
-  '#4a8ea0',
-  '#9a7a5a',
-  '#887ab0',
-  '#4a8a70',
-  '#b07840',
-  '#7a8a4a',
-  '#4a6e4e',
-  '#a07060',
-]
 
 function Backdrop({ onClose, children, label, onSubmit }) {
   return (
@@ -136,7 +123,7 @@ export function EditProject({ project, onSave, onClose }) {
           <div
             style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}
           >
-            {COLORS.map((c) => (
+            {(COLORS.includes(project.color) ? COLORS : [project.color, ...COLORS]).map((c) => (
               <button
                 type="button"
                 aria-label={`Color ${c}`}

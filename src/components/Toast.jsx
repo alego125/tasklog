@@ -1,8 +1,8 @@
 const STYLES = {
-  success: { bg:'#edf5ee', border:'#b0cdb2', icon:'✓', color:'#2c5e30' },
-  error:   { bg:'#f5edec', border:'#cba8a8', icon:'✕', color:'#6e2828' },
-  warning: { bg:'#faf0e6', border:'#c8a888', icon:'⚠', color:'#7a4820' },
-  info:    { bg:'#edf0f8', border:'#b0b8d4', icon:'i', color:'#2a3a6e' },
+  success: { bg:'var(--status-done-bg)', border:'var(--status-done)', icon:'✓', color:'var(--status-done)' },
+  error:   { bg:'var(--status-overdue-bg)', border:'var(--status-overdue)', icon:'✕', color:'var(--status-overdue)' },
+  warning: { bg:'var(--status-warning-bg)', border:'var(--status-warning)', icon:'⚠', color:'var(--status-warning)' },
+  info:    { bg:'var(--bg-elevated)', border:'var(--border)', icon:'i', color:'var(--accent)' },
 }
 
 export default function Toast({ toasts, onDismiss }) {
@@ -29,12 +29,12 @@ export default function Toast({ toasts, onDismiss }) {
               animation: 'toastIn .2s ease',
             }}
           >
-            <span style={{ fontSize:16, flexShrink:0, marginTop:1 }}>{s.icon}</span>
+            <span style={{ fontSize:16, flexShrink:0, marginTop:1, color:s.color }}>{s.icon}</span>
             <span style={{ fontSize:13, color: s.color, flex:1, lineHeight:1.5 }}>{t.message}</span>
             <button
               aria-label="Cerrar notificación"
               onClick={() => onDismiss(t.id)}
-              style={{ background:'transparent', border:'none', color:'#64748b', cursor:'pointer', fontSize:16, padding:0, flexShrink:0, lineHeight:1 }}
+              style={{ background:'transparent', border:'none', color:'var(--text-muted)', cursor:'pointer', fontSize:16, padding:0, flexShrink:0, lineHeight:1 }}
             >✕</button>
           </div>
         )
