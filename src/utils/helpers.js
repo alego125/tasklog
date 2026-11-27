@@ -28,13 +28,13 @@ export const STATUS = {
 }
 
 export const COLORS = [
-  '#474e6b',
+  '#44516e',
   '#737d00',
-  '#a6aaaa',
+  '#9da2a4',
   '#697494',
   '#9094a9',
   '#58616e',
-  '#b8cd00',
+  '#aed033',
   '#626b42',
 ]
 

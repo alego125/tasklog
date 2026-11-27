@@ -1,12 +1,13 @@
 :root {
-  --brand-lime: #b8cd00;
-  --brand-slate: #474e6b;
-  --btn-primary-hover: #a5b900;
+  --brand-lime: #aed033;
+  --brand-slate: #44516e;
+  --brand-gray: #9da2a4;
+  --btn-primary-hover: #9bbb29;
   --bg-base: #f4f5f6;
   --bg-surface: #fff;
   --bg-elevated: #ecedf0;
   --bg-hover: #e2e4e9;
-  --border: #c7cad1;
+  --border: color-mix(in srgb, var(--brand-gray) 55%, white);
   --border-soft: #dfe1e5;
   --text-primary: #23283a;
   --text-secondary: var(--brand-slate);
@@ -24,8 +25,8 @@
   --project-note-button-bg: #eaecf2;
   --project-note-button-hover: #dce0eb;
   --project-note-button-ink: #383f59;
-  --status-done-bg: #edf2cf;
-  --overview-done-bg: #e1eb95;
+  --status-done-bg: #eff5d8;
+  --overview-done-bg: #e0edaa;
   --project-overdue-bg: #ffa6af;
   --project-warning-bg: #ffed77;
   --deadline-overdue-accent: #c51032;
@@ -46,7 +47,7 @@
   color-scheme: light;
 }
 .dark {
-  --btn-primary-hover: #ccdf37;
+  --btn-primary-hover: #c3df60;
   --bg-base: #171a25;
   --bg-surface: #222638;
   --bg-elevated: #2b3045;
@@ -56,10 +57,10 @@
   --text-primary: #f0f1f6;
   --text-secondary: #d4d7e4;
   --text-muted: #b9bdcc;
-  --text-faint: #a6aaaa;
+  --text-faint: var(--brand-gray);
   --input-bg: #222638;
-  --accent: #d1e34a;
-  --accent-deep: #e5f476;
+  --accent: var(--brand-lime);
+  --accent-deep: #d6eb88;
   --header-bg: #222638;
   --splash-bg: #171a25;
   --text-content: #e0e2eb;
