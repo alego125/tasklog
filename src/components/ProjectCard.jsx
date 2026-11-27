@@ -127,22 +127,24 @@ export default function ProjectCard({
         </div>
         <div className="ft-proj-actions">
           <button
-            className="button button-ghost"
+            type="button"
+            className="button project-create project-create-task"
             onClick={() => onOpenNewTask(project.id)}
             aria-label={`Agregar tarea a ${project.name}`}
           >
-            <Icon name="plus" size={14} />
-            Tarea
+            <Icon name="plus" size={17} />
+            Nueva tarea
           </button>
           <button
-            className="button button-ghost project-add-note"
+            type="button"
+            className="button project-create project-create-note"
             onClick={() => onNewProjNoteChange(project.id + '_open', !noteOpen)}
             aria-label={`Agregar nota a ${project.name}`}
             aria-expanded={!!noteOpen}
             aria-controls={`project-note-${project.id}`}
           >
-            <Icon name="plus" size={14} />
-            Nota
+            <Icon name="note" size={17} />
+            Nueva nota
           </button>
           <button
             className="icon-button"
