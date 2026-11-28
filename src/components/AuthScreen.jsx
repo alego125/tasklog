@@ -2,6 +2,7 @@ import Icon, { Brand } from './Icon.jsx'
 import { useState, useEffect } from 'react'
 import { api } from '../hooks/useApi.js'
 import PasswordInput from './PasswordInput.jsx'
+import mascot from '../assets/login-mascot.webp'
 
 export default function AuthScreen({ onAuth }) {
   useEffect(() => {
@@ -54,7 +55,6 @@ export default function AuthScreen({ onAuth }) {
       <section className="auth-story">
         <Brand />
         <div className="auth-story-content">
-          <span className="auth-kicker">MENOS RUIDO. MÁS FOCO.</span>
           <h1>
             Tu trabajo,
             <br />
@@ -65,43 +65,42 @@ export default function AuthScreen({ onAuth }) {
             <br />
             Todo conectado para avanzar mejor.
           </p>
-          <div className="auth-preview" aria-hidden="true">
-            <div className="preview-heading">
-              <span>
-                <Icon name="folder" size={17} />
-                Lanzamiento del proyecto
-              </span>
-              <Icon name="more" size={18} />
-            </div>
-            <div className="preview-progress">
-              <span />
-            </div>
-            <div className="preview-caption">
-              Cada paso cuenta <strong>67%</strong>
-            </div>
-            {[
-              ['check', 'Definir los próximos pasos', true],
-              ['check', 'Compartir ideas con el equipo', true],
-              ['clock', 'Hacer que suceda', false],
-            ].map(([icon, text, done]) => (
-              <div
-                key={text}
-                className={`preview-task ${done ? 'complete' : ''}`}
-              >
-                <Icon name={icon} size={16} />
-                <span>{text}</span>
-                {!done && <span className="preview-pill">En marcha</span>}
+          <div className="auth-scene" aria-hidden="true">
+            <img className="auth-mascot" src={mascot} width={720} height={711} alt="" />
+            <div className="auth-preview">
+              <div className="preview-heading">
+                <span>
+                  <Icon name="folder" size={17} />
+                  Lanzamiento del proyecto
+                </span>
+                <Icon name="more" size={18} />
               </div>
-            ))}
-            <div className="preview-note">
-              <Icon name="message" size={14} />
-              El contexto también es parte del trabajo.
+              <div className="preview-progress">
+                <span />
+              </div>
+              <div className="preview-caption">
+                Cada paso cuenta <strong>67%</strong>
+              </div>
+              {[
+                ['check', 'Definir los próximos pasos', true],
+                ['check', 'Compartir ideas con el equipo', true],
+                ['clock', 'Hacer que suceda', false],
+              ].map(([icon, text, done]) => (
+                <div
+                  key={text}
+                  className={`preview-task ${done ? 'complete' : ''}`}
+                >
+                  <Icon name={icon} size={16} />
+                  <span>{text}</span>
+                  {!done && <span className="preview-pill">En marcha</span>}
+                </div>
+              ))}
+              <div className="preview-note">
+                <Icon name="message" size={14} />
+                El contexto también es parte del trabajo.
+              </div>
             </div>
           </div>
-        </div>
-        <div className="auth-story-footer">
-          <span className="sync-dot" />
-          Un espacio para lo que viene.
         </div>
       </section>
       <section className="auth-form-area">
@@ -109,7 +108,6 @@ export default function AuthScreen({ onAuth }) {
           <div className="auth-mobile-brand">
             <Brand />
           </div>
-          <span className="auth-welcome">TU ESPACIO DE TRABAJO</span>
           <h2>
             {mode === 'login'
               ? 'Bienvenido a Cursor'
