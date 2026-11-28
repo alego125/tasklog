@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { api } from '../hooks/useApi.js'
 import PasswordInput from './PasswordInput.jsx'
 import mascot from '../assets/login-mascot.webp'
+import companyLogo from '../assets/capsa-capex.webp'
 
 export default function AuthScreen({ onAuth }) {
   useEffect(() => {
@@ -215,9 +216,9 @@ export default function AuthScreen({ onAuth }) {
               <Icon name="arrow" size={16} />
             </button>
           </form>
-          <p className="auth-footnote">
-            Un lugar para organizar, colaborar y avanzar.
-          </p>
+          <footer className="auth-company">
+            <img src={companyLogo} width={640} height={102} alt="CAPSA CAPEX" />
+          </footer>
         </div>
       </section>
     </main>

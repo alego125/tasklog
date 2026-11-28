@@ -1484,11 +1484,20 @@ svg {
   content: '';
   width: 16px;
 }
-.auth-footnote {
-  font-size: 10px;
-  text-align: center;
-  color: var(--text-muted);
-  margin-top: 25px;
+.auth-company {
+  display: grid;
+  justify-items: center;
+  border-top: 1px solid var(--border-soft);
+  margin-top: 22px;
+  padding-top: 16px;
+}
+.auth-company img {
+  display: block;
+  width: min(216px, 80%);
+  height: auto;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
 }
 .auth-mobile-brand {
   display: none;
