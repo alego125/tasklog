@@ -1912,3 +1912,51 @@ svg {
     line-height: 1.4;
   }
 }
+
+
+.copy-project-picker {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.copy-project-trigger,
+.copy-project-options > button {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  color: var(--text-primary);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.copy-project-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--input-bg);
+}
+.copy-project-trigger svg {
+  flex-shrink: 0;
+}
+.copy-project-options {
+  margin-top: 6px;
+  max-height: min(240px, 35dvh);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-surface);
+}
+.copy-project-options > button {
+  display: block;
+  background: transparent;
+  border: 0;
+}
+.copy-project-options > button:is(:hover, [aria-pressed='true']) {
+  background: var(--bg-hover);
+}
+.copy-project-options > button:focus-visible {
+  outline-offset: -3px;
+}

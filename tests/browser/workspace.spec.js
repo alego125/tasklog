@@ -547,13 +547,18 @@ test('copies a meeting task to the selected project and keeps the original', asy
   const topic = { ...project(alice), id: 10, meeting_id: 10, name: 'Planificación', tasks: [sourceTask] }
   const firstProject = { ...project(alice), name: 'Primer proyecto', tasks: [] }
   const destination = { ...project(alice), id: 2, name: 'Proyecto de destino', tasks: [] }
+  const otherProjects = Array.from({ length: 18 }, (_, index) => ({
+    ...firstProject,
+    id: index + 100,
+    name: `Proyecto ${index + 1}`,
+  }))
   const requests = []
   await page.route('**/api/meetings?*', (route) =>
     route.fulfill({ json: { items: [meeting], nextCursor: null } }),
   )
   await page.route('**/api/projects**', (route) => {
     const url = new URL(route.request().url())
-    const items = url.searchParams.has('meeting_id') ? [topic] : [firstProject, destination]
+    const items = url.searchParams.has('meeting_id') ? [topic] : [firstProject, ...otherProjects, destination]
     const id = url.pathname.match(/\/projects\/(\d+)$/)?.[1]
     return route.fulfill({
       json: id
@@ -583,18 +588,37 @@ test('copies a meeting task to the selected project and keeps the original', asy
   await page.getByRole('menuitem', { name: 'Copiar a proyecto' }).click()
 
   const dialog = page.getByRole('dialog', { name: 'Copiar tarea a proyecto' })
-  const select = dialog.getByRole('combobox', { name: 'Proyecto de destino' })
+  const desktop = page.viewportSize()
+  await page.setViewportSize({ width: 390, height: 600 })
+  const picker = dialog.getByRole('button', { name: /^Proyecto de destino:/ })
   const submit = dialog.getByRole('button', { name: 'Copiar tarea' })
   await expect(submit).toBeDisabled()
-  await expect(select.getByRole('option', { name: topic.name })).toHaveCount(0)
-  await select.selectOption('2')
+  await picker.focus()
+  await picker.press('Enter')
+  const options = dialog.getByRole('group', { name: 'Proyectos disponibles' })
+  await expect(options).toBeVisible()
+  await expect(options.getByRole('button', { name: topic.name })).toHaveCount(0)
+  const pickerBounds = await picker.boundingBox()
+  const listBounds = await options.boundingBox()
+  expect(listBounds.y).toBeGreaterThanOrEqual(pickerBounds.y + pickerBounds.height)
+  expect(listBounds.y + listBounds.height).toBeLessThanOrEqual(600)
+  expect(await options.evaluate((list) => list.scrollHeight > list.clientHeight)).toBe(true)
+  await options.hover()
+  await page.mouse.wheel(0, 350)
+  await expect.poll(() => options.evaluate((list) => list.scrollTop)).toBeGreaterThan(0)
+  await page.mouse.wheel(0, -350)
+  await expect.poll(() => options.evaluate((list) => list.scrollTop)).toBe(0)
+  await options.getByRole('button', { name: destination.name, exact: true }).click()
+  await expect(options).toBeHidden()
+  await expect(picker).toBeFocused()
   await submit.click()
   await expect(dialog.getByRole('alert')).toHaveText('No se pudo copiar')
-  await expect(select).toHaveValue('2')
+  await expect(picker).toHaveText(destination.name)
   await submit.click()
   await expect(dialog).toHaveCount(0)
   await expect(original).toBeVisible()
   await expect(page.getByText('Tarea copiada al proyecto', { exact: true })).toBeVisible()
+  await page.setViewportSize(desktop)
 
   await nav.getByRole('button', { name: 'Proyectos', exact: true }).click()
   await page.getByRole('button', { name: destination.name, exact: true }).click()

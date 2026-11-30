@@ -1,7 +1,7 @@
 import Icon from './Icon.jsx'
 import { activateOnKeyboard } from '../utils/accessibility.js'
 import Dialog from './Dialog.jsx'
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { COLORS, fmtDate, PRIORITY, localDate } from '../utils/helpers.js'
 
 const S = {
@@ -683,18 +683,22 @@ export function MoveCommentModal({
 }
 
 export function CopyTaskModal({ task, projects, onCopy, onClose }) {
-  const [projectId, setProjectId] = useState('')
+  const [projectId, setProjectId] = useState(null)
+  const [open, setOpen] = useState(false)
+  const listId = useId()
+  const trigger = useRef(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
-  const canCopy =
-    !saving && projects.some((project) => String(project.id) === projectId)
+  const selectedProject = projects.find((project) => project.id === projectId)
+  const canCopy = !saving && Boolean(selectedProject)
 
   const save = async () => {
     if (!canCopy) return
     setSaving(true)
+    setOpen(false)
     setError(null)
     try {
-      await onCopy(Number(projectId))
+      await onCopy(projectId)
     } catch (e) {
       setError(e.message)
       setSaving(false)
@@ -711,23 +715,45 @@ export function CopyTaskModal({ task, projects, onCopy, onClose }) {
       </div>
       <p style={{ color: 'var(--text-secondary)' }}>{task.title}</p>
       {projects.length ? (
-        <label style={S.label}>
-          Proyecto de destino
-          <select
-            value={projectId}
-            onChange={(e) => setProjectId(e.target.value)}
-            style={S.input}
+        <div className="copy-project-picker">
+          <span>Proyecto de destino</span>
+          <button
+            ref={trigger}
+            type="button"
+            className="copy-project-trigger"
+            aria-label={`Proyecto de destino: ${selectedProject?.name ?? 'Seleccioná un proyecto'}`}
+            aria-expanded={open}
+            aria-controls={listId}
             disabled={saving}
+            onClick={() => setOpen((value) => !value)}
             autoFocus
           >
-            <option value="">Seleccioná un proyecto</option>
+            <span>{selectedProject?.name ?? 'Seleccioná un proyecto'}</span>
+            <Icon name={open ? 'up' : 'down'} size={16} />
+          </button>
+          <div
+            id={listId}
+            role="group"
+            aria-label="Proyectos disponibles"
+            className="copy-project-options"
+            hidden={!open}
+          >
             {projects.map((project) => (
-              <option key={project.id} value={project.id}>
+              <button
+                key={project.id}
+                type="button"
+                aria-pressed={project.id === projectId}
+                onClick={() => {
+                  setProjectId(project.id)
+                  setOpen(false)
+                  trigger.current?.focus({ preventScroll: true })
+                }}
+              >
                 {project.name}
-              </option>
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
+        </div>
       ) : (
         <p style={{ color: 'var(--text-secondary)' }}>
           No hay proyectos activos disponibles para recibir la tarea.
