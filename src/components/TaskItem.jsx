@@ -14,6 +14,7 @@ export default function TaskItem({
   onToggle,
   onExpand,
   onEdit,
+  onCopy,
   onDelete,
   onEditComment,
   onDeleteComment,
@@ -138,6 +139,11 @@ export default function TaskItem({
                 label: 'Editar tarea',
                 icon: 'edit',
                 onClick: () => onEdit(task),
+              },
+              onCopy && {
+                label: 'Copiar a proyecto',
+                icon: 'copy',
+                onClick: () => onCopy(task),
               },
               {
                 label: 'Editar vencimiento',

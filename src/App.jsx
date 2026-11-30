@@ -1745,6 +1745,8 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
             (selectedMeeting ? (
               <MeetingBoard
                 meeting={selectedMeeting}
+                destinationProjects={proj.projects}
+                onCopyTask={proj.doAddTask}
                 onBack={() => {
                   setSelectedMeeting(null)
                   meetings.loadMeetings()

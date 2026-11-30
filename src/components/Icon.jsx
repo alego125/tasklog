@@ -31,6 +31,7 @@ const paths = {
     'M12 8v5 M12 17h.01 M10 3 1 19a1 1 0 0 0 1 2h20a1 1 0 0 0 1-2L14 3a2 2 0 0 0-4 0Z',
   filter: 'M4 7h16 M7 12h10 M10 17h4',
   message: 'M21 11a8 8 0 0 1-8 8H7l-5 3V5a2 2 0 0 1 2-2h9a8 8 0 0 1 8 8Z',
+  copy: 'M8 8h12v12H8z M16 4H4v12',
   move: 'M4 6h16 m-4-4 4 4-4 4 M20 18H4 m4-4-4 4 4 4',
   folder: 'M3 7V4h6l2 3h10v13H3V7Z',
   lock: 'M7 10V7a5 5 0 0 1 10 0v3 M5 10h14v12H5z',

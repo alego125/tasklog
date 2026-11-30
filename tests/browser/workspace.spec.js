@@ -531,3 +531,84 @@ test('keyboard saves task dates and notes and closes their editors', async ({ pa
     { text: 'Updated note\nsecond line' },
   ])
 })
+
+test('copies a meeting task to the selected project and keeps the original', async ({ page }) => {
+  await mockApi(page)
+  const meeting = { id: 10, name: 'Reunión semanal', owner_id: alice.id }
+  const sourceTask = {
+    ...project(alice).tasks[0],
+    id: 20,
+    project_id: 10,
+    title: 'Revisar los planos',
+    responsible: 'Ana',
+    due_date: '2026-12-20',
+    comments: [{ id: 40, text: 'Nota de la reunión' }],
+  }
+  const topic = { ...project(alice), id: 10, meeting_id: 10, name: 'Planificación', tasks: [sourceTask] }
+  const firstProject = { ...project(alice), name: 'Primer proyecto', tasks: [] }
+  const destination = { ...project(alice), id: 2, name: 'Proyecto de destino', tasks: [] }
+  const requests = []
+  await page.route('**/api/meetings?*', (route) =>
+    route.fulfill({ json: { items: [meeting], nextCursor: null } }),
+  )
+  await page.route('**/api/projects**', (route) => {
+    const url = new URL(route.request().url())
+    const items = url.searchParams.has('meeting_id') ? [topic] : [firstProject, destination]
+    const id = url.pathname.match(/\/projects\/(\d+)$/)?.[1]
+    return route.fulfill({
+      json: id
+        ? [topic, firstProject, destination].find((p) => p.id === Number(id))
+        : { items, nextCursor: null },
+    })
+  })
+  await page.route('**/api/tasks', async (route) => {
+    const data = route.request().postDataJSON()
+    requests.push(data)
+    if (requests.length === 1) {
+      return route.fulfill({ status: 500, json: { error: 'No se pudo copiar' } })
+    }
+    const copy = { ...data, id: 30, done: false, comments: [], created_at: sourceTask.created_at }
+    destination.tasks.push(copy)
+    return route.fulfill({ status: 201, json: copy })
+  })
+
+  await page.goto('/')
+  await login(page)
+  const nav = page.getByRole('navigation', { name: 'Vistas principales' })
+  await nav.getByRole('button', { name: 'Reuniones', exact: true }).click()
+  await page.getByRole('button', { name: 'Abrir', exact: true }).click()
+  await page.getByRole('button', { name: topic.name, exact: true }).click()
+  const original = page.locator('#task-20')
+  await original.getByRole('button', { name: `Acciones de ${sourceTask.title}` }).click()
+  await page.getByRole('menuitem', { name: 'Copiar a proyecto' }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Copiar tarea a proyecto' })
+  const select = dialog.getByRole('combobox', { name: 'Proyecto de destino' })
+  const submit = dialog.getByRole('button', { name: 'Copiar tarea' })
+  await expect(submit).toBeDisabled()
+  await expect(select.getByRole('option', { name: topic.name })).toHaveCount(0)
+  await select.selectOption('2')
+  await submit.click()
+  await expect(dialog.getByRole('alert')).toHaveText('No se pudo copiar')
+  await expect(select).toHaveValue('2')
+  await submit.click()
+  await expect(dialog).toHaveCount(0)
+  await expect(original).toBeVisible()
+  await expect(page.getByText('Tarea copiada al proyecto', { exact: true })).toBeVisible()
+
+  await nav.getByRole('button', { name: 'Proyectos', exact: true }).click()
+  await page.getByRole('button', { name: destination.name, exact: true }).click()
+  const copy = page.locator('#project-2 #task-30')
+  await expect(copy.getByRole('button', { name: sourceTask.title, exact: true })).toBeVisible()
+  await expect(copy.getByRole('checkbox')).toHaveAttribute('aria-checked', 'false')
+  await copy.getByRole('button', { name: `Acciones de ${sourceTask.title}` }).click()
+  await expect(page.getByRole('menuitem', { name: 'Copiar a proyecto' })).toHaveCount(0)
+  const expected = {
+    project_id: destination.id,
+    title: sourceTask.title,
+    responsible: sourceTask.responsible,
+    due_date: sourceTask.due_date,
+    priority: sourceTask.priority,
+  }
+  expect(requests).toEqual([expected, expected])
+})

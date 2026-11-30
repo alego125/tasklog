@@ -682,6 +682,79 @@ export function MoveCommentModal({
   )
 }
 
+export function CopyTaskModal({ task, projects, onCopy, onClose }) {
+  const [projectId, setProjectId] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState(null)
+  const canCopy =
+    !saving && projects.some((project) => String(project.id) === projectId)
+
+  const save = async () => {
+    if (!canCopy) return
+    setSaving(true)
+    setError(null)
+    try {
+      await onCopy(Number(projectId))
+    } catch (e) {
+      setError(e.message)
+      setSaving(false)
+    }
+  }
+  const close = () => {
+    if (!saving) onClose()
+  }
+
+  return (
+    <Backdrop onClose={close} label="Copiar tarea a proyecto" onSubmit={save}>
+      <div className="proj-title">
+        <Icon name="copy" size={15} /> Copiar tarea a proyecto
+      </div>
+      <p style={{ color: 'var(--text-secondary)' }}>{task.title}</p>
+      {projects.length ? (
+        <label style={S.label}>
+          Proyecto de destino
+          <select
+            value={projectId}
+            onChange={(e) => setProjectId(e.target.value)}
+            style={S.input}
+            disabled={saving}
+            autoFocus
+          >
+            <option value="">Seleccioná un proyecto</option>
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <p style={{ color: 'var(--text-secondary)' }}>
+          No hay proyectos activos disponibles para recibir la tarea.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="auth-error">
+          {error}
+        </p>
+      )}
+      <div className="dialog-actions">
+        <button
+          type="button"
+          onClick={close}
+          style={S.btnSecondary}
+          disabled={saving}
+        >
+          Cancelar
+        </button>
+        <button type="submit" style={S.btnPrimary} disabled={!canCopy}>
+          {saving ? 'Copiando…' : 'Copiar tarea'}
+        </button>
+      </div>
+    </Backdrop>
+  )
+}
+
 export function TaskNotesModal({
   task,
   onClose,

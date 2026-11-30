@@ -13,6 +13,7 @@ import ProjectCard from './ProjectCard.jsx'
 import Toast from './Toast.jsx'
 import {
   Confirm,
+  CopyTaskModal,
   EditProject,
   EditTask,
   EditComment,
@@ -23,7 +24,12 @@ import {
   ParticipantsModal,
 } from './Modals.jsx'
 
-export default function MeetingBoard({ meeting, onBack }) {
+export default function MeetingBoard({
+  meeting,
+  onBack,
+  destinationProjects,
+  onCopyTask,
+}) {
   const proj = useProjects(meeting.id)
   const { toasts, toast, dismiss } = useToast()
   const errMsg = (e) =>
@@ -48,6 +54,7 @@ export default function MeetingBoard({ meeting, onBack }) {
 
   const [editProject, setEditProject] = useState(null)
   const [editTask, setEditTask] = useState(null)
+  const [copyTask, setCopyTask] = useState(null)
   const [editComment, setEditComment] = useState(null)
   const [editNote, setEditNote] = useState(null)
   const [editDueDate, setEditDueDate] = useState(null)
@@ -179,6 +186,27 @@ export default function MeetingBoard({ meeting, onBack }) {
             setEditProject(null)
           }}
           onClose={() => setEditProject(null)}
+        />
+      )}
+      {copyTask && (
+        <CopyTaskModal
+          task={copyTask}
+          projects={destinationProjects}
+          onClose={() => setCopyTask(null)}
+          onCopy={async (projectId) => {
+            try {
+              await onCopyTask(projectId, {
+                title: copyTask.title,
+                responsible: copyTask.responsible || '',
+                due_date: copyTask.due_date?.slice(0, 10) || null,
+                priority: copyTask.priority || null,
+              })
+            } catch (error) {
+              throw new Error(errMsg(error), { cause: error })
+            }
+            setCopyTask(null)
+            toast('Tarea copiada al proyecto')
+          }}
         />
       )}
       {editTask && (
@@ -777,6 +805,7 @@ export default function MeetingBoard({ meeting, onBack }) {
                     .catch((e) => toast(errMsg(e), 'error'))
                 }
                 onEditTask={(pId, task) => setEditTask({ pId, task })}
+                onCopyTask={setCopyTask}
                 onEditDueDate={(pId, task) => setEditDueDate({ pId, task })}
                 onEditCreatedAt={(type, pId, tId, item) =>
                   setEditCreatedAt({ type, pId, tId, item })

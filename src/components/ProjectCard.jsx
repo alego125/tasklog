@@ -27,6 +27,7 @@ export default function ProjectCard({
   onArchiveProject,
   onMembersModal,
   onEditTask,
+  onCopyTask,
   onDeleteTask,
   onEditComment,
   onDeleteComment,
@@ -514,6 +515,7 @@ export default function ProjectCard({
                 onToggle={onToggleTask}
                 onExpand={onExpand}
                 onEdit={(task) => onEditTask(item.projectId, task)}
+                onCopy={onCopyTask}
                 onDelete={onDeleteTask}
                 onEditComment={onEditComment}
                 onDeleteComment={onDeleteComment}
