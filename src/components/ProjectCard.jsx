@@ -32,6 +32,7 @@ export default function ProjectCard({
   onEditComment,
   onDeleteComment,
   onMoveComment,
+  onMoveCommentToTopic,
   onCopyComment,
   onMoveNote,
   onAddComment,
@@ -521,6 +522,7 @@ export default function ProjectCard({
                 onEditComment={onEditComment}
                 onDeleteComment={onDeleteComment}
                 onMoveComment={onMoveComment}
+                onMoveCommentToTopic={onMoveCommentToTopic}
                 onCopyComment={onCopyComment}
                 onAddComment={onAddComment}
                 newComment={newComment[item.id]}

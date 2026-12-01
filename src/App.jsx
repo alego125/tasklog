@@ -1748,6 +1748,7 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
                 destinationProjects={proj.projects}
                 onCopyTask={proj.doAddTask}
                 onCopyNote={proj.doAddProjectNote}
+                onProjectNoteMoved={() => proj.loadProjects(true)}
                 onBack={() => {
                   setSelectedMeeting(null)
                   meetings.loadMeetings()

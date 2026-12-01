@@ -19,6 +19,7 @@ export default function TaskItem({
   onEditComment,
   onDeleteComment,
   onMoveComment,
+  onMoveCommentToTopic,
   onCopyComment,
   onAddComment,
   newComment,
@@ -215,6 +216,11 @@ export default function TaskItem({
                     label: 'Mover a proyecto',
                     icon: 'move',
                     onClick: () => onMoveComment(c, task.projectId, task.id),
+                  },
+                  onMoveCommentToTopic && {
+                    label: 'Mover a tema',
+                    icon: 'move',
+                    onClick: () => onMoveCommentToTopic(c, task.projectId, task.id),
                   },
                   {
                     label: 'Editar nota',

@@ -682,7 +682,15 @@ export function MoveCommentModal({
   )
 }
 
-export function CopyToProjectModal({ kind, text, projects, onCopy, onClose }) {
+export function ProjectTransferModal({
+  action = 'Copiar',
+  kind,
+  target = 'proyecto',
+  text,
+  projects,
+  onTransfer,
+  onClose,
+}) {
   const [projectId, setProjectId] = useState(null)
   const [open, setOpen] = useState(false)
   const listId = useId()
@@ -691,7 +699,11 @@ export function CopyToProjectModal({ kind, text, projects, onCopy, onClose }) {
   const [error, setError] = useState(null)
   const selectedProject = projects.find((project) => project.id === projectId)
   const canCopy = !saving && Boolean(selectedProject)
-  const title = `Copiar ${kind} a proyecto`
+  const moving = action === 'Mover'
+  const toTopic = target === 'tema'
+  const destinationLabel = toTopic ? 'Tema de destino' : 'Proyecto de destino'
+  const placeholder = `Seleccioná un ${target}`
+  const title = `${action} ${kind} a ${target}`
 
   const save = async () => {
     if (!canCopy) return
@@ -699,7 +711,7 @@ export function CopyToProjectModal({ kind, text, projects, onCopy, onClose }) {
     setOpen(false)
     setError(null)
     try {
-      await onCopy(projectId)
+      await onTransfer(projectId)
     } catch (e) {
       setError(e.message)
       setSaving(false)
@@ -712,30 +724,30 @@ export function CopyToProjectModal({ kind, text, projects, onCopy, onClose }) {
   return (
     <Backdrop onClose={close} label={title} onSubmit={save}>
       <div className="proj-title">
-        <Icon name="copy" size={15} /> {title}
+        <Icon name={moving ? 'move' : 'copy'} size={15} /> {title}
       </div>
       <p className="comment-text" style={{ color: 'var(--text-secondary)' }}>{text}</p>
       {projects.length ? (
         <div className="copy-project-picker">
-          <span>Proyecto de destino</span>
+          <span>{destinationLabel}</span>
           <button
             ref={trigger}
             type="button"
             className="copy-project-trigger"
-            aria-label={`Proyecto de destino: ${selectedProject?.name ?? 'Seleccioná un proyecto'}`}
+            aria-label={`${destinationLabel}: ${selectedProject?.name ?? placeholder}`}
             aria-expanded={open}
             aria-controls={listId}
             disabled={saving}
             onClick={() => setOpen((value) => !value)}
             autoFocus
           >
-            <span>{selectedProject?.name ?? 'Seleccioná un proyecto'}</span>
+            <span>{selectedProject?.name ?? placeholder}</span>
             <Icon name={open ? 'up' : 'down'} size={16} />
           </button>
           <div
             id={listId}
             role="group"
-            aria-label="Proyectos disponibles"
+            aria-label={toTopic ? 'Temas disponibles' : 'Proyectos disponibles'}
             className="copy-project-options"
             hidden={!open}
           >
@@ -757,7 +769,7 @@ export function CopyToProjectModal({ kind, text, projects, onCopy, onClose }) {
         </div>
       ) : (
         <p style={{ color: 'var(--text-secondary)' }}>
-          No hay proyectos activos disponibles.
+          {toTopic ? 'No hay temas activos disponibles.' : 'No hay proyectos activos disponibles.'}
         </p>
       )}
       {error && (
@@ -775,7 +787,7 @@ export function CopyToProjectModal({ kind, text, projects, onCopy, onClose }) {
           Cancelar
         </button>
         <button type="submit" style={S.btnPrimary} disabled={!canCopy}>
-          {saving ? 'Copiando…' : `Copiar ${kind}`}
+          {saving ? (moving ? 'Moviendo…' : 'Copiando…') : `${action} ${kind}`}
         </button>
       </div>
     </Backdrop>

@@ -532,7 +532,7 @@ test('keyboard saves task dates and notes and closes their editors', async ({ pa
   ])
 })
 
-test('copies a meeting task and its note independently to the selected project', async ({ page }) => {
+test('copies a meeting task and copies or moves its note to the selected project', async ({ page }) => {
   await mockApi(page)
   const meeting = { id: 10, name: 'Reunión semanal', owner_id: alice.id }
   const sourceTask = {
@@ -554,6 +554,7 @@ test('copies a meeting task and its note independently to the selected project',
   }))
   const requests = []
   const noteRequests = []
+  const moveRequests = []
   await page.route('**/api/meetings?*', (route) =>
     route.fulfill({ json: { items: [meeting], nextCursor: null } }),
   )
@@ -584,6 +585,23 @@ test('copies a meeting task and its note independently to the selected project',
     const note = { ...data, id: 41, created_at: sourceTask.created_at }
     destination.notes.push(note)
     return route.fulfill({ status: 201, json: note })
+  })
+
+  await page.route('**/api/comments/40/move-to-project', (route) => {
+    const data = route.request().postDataJSON()
+    moveRequests.push(data)
+    if (moveRequests.length === 1) {
+      return route.fulfill({ status: 500, json: { error: 'No se pudo mover' } })
+    }
+    const movedNote = {
+      ...sourceTask.comments[0],
+      id: 42,
+      project_id: data.project_id,
+      created_at: sourceTask.created_at,
+    }
+    sourceTask.comments = []
+    destination.notes.push(movedNote)
+    return route.fulfill({ json: { note: movedNote, deletedCommentId: 40 } })
   })
 
   await page.goto('/')
@@ -640,9 +658,25 @@ test('copies a meeting task and its note independently to the selected project',
   await expect(originalNote.getByText('Nota de la reunión')).toBeVisible()
   expect(noteRequests).toEqual([{ project_id: destination.id, text: 'Nota de la reunión' }])
 
+  await originalNote.getByRole('button', { name: 'Acciones de la nota' }).click()
+  await expect(page.getByRole('menuitem', { name: 'Mover a tema', exact: true })).toBeVisible()
+  await page.getByRole('menuitem', { name: 'Mover a proyecto', exact: true }).click()
+  const moveDialog = page.getByRole('dialog', { name: 'Mover nota a proyecto' })
+  await moveDialog.getByRole('button', { name: /^Proyecto de destino:/ }).click()
+  await expect(moveDialog.getByRole('button', { name: topic.name, exact: true })).toHaveCount(0)
+  await moveDialog.getByRole('button', { name: destination.name, exact: true }).click()
+  const move = moveDialog.getByRole('button', { name: 'Mover nota', exact: true })
+  await move.click()
+  await expect(moveDialog.getByRole('alert')).toHaveText('No se pudo mover')
+  await expect(originalNote).toHaveCount(1)
+  await move.click()
+  await expect(moveDialog).toHaveCount(0)
+  await expect(originalNote).toHaveCount(0)
+  expect(moveRequests).toEqual([{ project_id: destination.id }, { project_id: destination.id }])
+
   await nav.getByRole('button', { name: 'Proyectos', exact: true }).click()
   await page.getByRole('button', { name: destination.name, exact: true }).click()
-  await expect(page.locator('#project-2 .project-note-row').getByText('Nota de la reunión')).toBeVisible()
+  await expect(page.locator('#project-2 .project-note-row').getByText('Nota de la reunión')).toHaveCount(2)
   const copy = page.locator('#project-2 #task-30')
   await expect(copy.getByRole('button', { name: sourceTask.title, exact: true })).toBeVisible()
   await expect(copy.getByRole('checkbox')).toHaveAttribute('aria-checked', 'false')

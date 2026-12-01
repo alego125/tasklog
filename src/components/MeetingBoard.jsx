@@ -13,14 +13,13 @@ import ProjectCard from './ProjectCard.jsx'
 import Toast from './Toast.jsx'
 import {
   Confirm,
-  CopyToProjectModal,
+  ProjectTransferModal,
   EditProject,
   EditTask,
   EditComment,
   EditDueDateModal,
   EditCreatedAtModal,
   MoveNoteModal,
-  MoveCommentModal,
   ParticipantsModal,
 } from './Modals.jsx'
 
@@ -30,6 +29,7 @@ export default function MeetingBoard({
   destinationProjects,
   onCopyTask,
   onCopyNote,
+  onProjectNoteMoved,
 }) {
   const proj = useProjects(meeting.id)
   const { toasts, toast, dismiss } = useToast()
@@ -190,12 +190,12 @@ export default function MeetingBoard({
         />
       )}
       {copyItem && (
-        <CopyToProjectModal
+        <ProjectTransferModal
           kind={copyItem.kind}
           text={copyItem.kind === 'nota' ? copyItem.item.text : copyItem.item.title}
           projects={destinationProjects}
           onClose={() => setCopyItem(null)}
-          onCopy={async (projectId) => {
+          onTransfer={async (projectId) => {
             const { kind, item } = copyItem
             try {
               if (kind === 'nota') {
@@ -353,21 +353,28 @@ export default function MeetingBoard({
         />
       )}
       {moveComment && (
-        <MoveCommentModal
-          comment={moveComment.comment}
-          projects={proj.projects}
-          currentProjectId={moveComment.pId}
-          onMove={(projectId) => {
-            proj
-              .doMoveCommentToProject(
+        <ProjectTransferModal
+          action="Mover"
+          kind="nota"
+          target={moveComment.toTopic ? 'tema' : 'proyecto'}
+          text={moveComment.comment.text}
+          projects={moveComment.toTopic ? proj.projects : destinationProjects}
+          onTransfer={async (projectId) => {
+            try {
+              await proj.doMoveCommentToProject(
                 moveComment.comment,
                 moveComment.pId,
                 moveComment.tId,
                 projectId,
               )
-              .then(() => toast('Nota movida al tema'))
-              .catch((e) => toast(errMsg(e), 'error'))
+            } catch (error) {
+              throw new Error(errMsg(error), { cause: error })
+            }
+            if (!moveComment.toTopic) onProjectNoteMoved()
             setMoveComment(null)
+            toast(
+              moveComment.toTopic ? 'Nota movida al tema' : 'Nota movida al proyecto',
+            )
           }}
           onClose={() => setMoveComment(null)}
         />
@@ -825,6 +832,9 @@ export default function MeetingBoard({
                 onDeleteComment={proj.doDeleteComment}
                 onMoveComment={(comment, pId, tId) =>
                   setMoveComment({ comment, pId, tId })
+                }
+                onMoveCommentToTopic={(comment, pId, tId) =>
+                  setMoveComment({ comment, pId, tId, toTopic: true })
                 }
                 onMoveNote={(note, pId) => setMoveNote({ note, pId })}
                 onAddComment={(pId, tId, text) => {
