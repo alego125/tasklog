@@ -13,7 +13,7 @@ import ProjectCard from './ProjectCard.jsx'
 import Toast from './Toast.jsx'
 import {
   Confirm,
-  CopyTaskModal,
+  CopyToProjectModal,
   EditProject,
   EditTask,
   EditComment,
@@ -29,6 +29,7 @@ export default function MeetingBoard({
   onBack,
   destinationProjects,
   onCopyTask,
+  onCopyNote,
 }) {
   const proj = useProjects(meeting.id)
   const { toasts, toast, dismiss } = useToast()
@@ -54,7 +55,7 @@ export default function MeetingBoard({
 
   const [editProject, setEditProject] = useState(null)
   const [editTask, setEditTask] = useState(null)
-  const [copyTask, setCopyTask] = useState(null)
+  const [copyItem, setCopyItem] = useState(null)
   const [editComment, setEditComment] = useState(null)
   const [editNote, setEditNote] = useState(null)
   const [editDueDate, setEditDueDate] = useState(null)
@@ -188,24 +189,30 @@ export default function MeetingBoard({
           onClose={() => setEditProject(null)}
         />
       )}
-      {copyTask && (
-        <CopyTaskModal
-          task={copyTask}
+      {copyItem && (
+        <CopyToProjectModal
+          kind={copyItem.kind}
+          text={copyItem.kind === 'nota' ? copyItem.item.text : copyItem.item.title}
           projects={destinationProjects}
-          onClose={() => setCopyTask(null)}
+          onClose={() => setCopyItem(null)}
           onCopy={async (projectId) => {
+            const { kind, item } = copyItem
             try {
-              await onCopyTask(projectId, {
-                title: copyTask.title,
-                responsible: copyTask.responsible || '',
-                due_date: copyTask.due_date?.slice(0, 10) || null,
-                priority: copyTask.priority || null,
-              })
+              if (kind === 'nota') {
+                await onCopyNote(projectId, item.text)
+              } else {
+                await onCopyTask(projectId, {
+                  title: item.title,
+                  responsible: item.responsible || '',
+                  due_date: item.due_date?.slice(0, 10) || null,
+                  priority: item.priority || null,
+                })
+              }
             } catch (error) {
               throw new Error(errMsg(error), { cause: error })
             }
-            setCopyTask(null)
-            toast('Tarea copiada al proyecto')
+            setCopyItem(null)
+            toast(kind === 'nota' ? 'Nota copiada al proyecto' : 'Tarea copiada al proyecto')
           }}
         />
       )}
@@ -805,7 +812,8 @@ export default function MeetingBoard({
                     .catch((e) => toast(errMsg(e), 'error'))
                 }
                 onEditTask={(pId, task) => setEditTask({ pId, task })}
-                onCopyTask={setCopyTask}
+                onCopyTask={(item) => setCopyItem({ kind: 'tarea', item })}
+                onCopyComment={(item) => setCopyItem({ kind: 'nota', item })}
                 onEditDueDate={(pId, task) => setEditDueDate({ pId, task })}
                 onEditCreatedAt={(type, pId, tId, item) =>
                   setEditCreatedAt({ type, pId, tId, item })

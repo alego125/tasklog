@@ -19,6 +19,7 @@ export default function TaskItem({
   onEditComment,
   onDeleteComment,
   onMoveComment,
+  onCopyComment,
   onAddComment,
   newComment,
   onNewCommentChange,
@@ -205,6 +206,11 @@ export default function TaskItem({
               <ActionMenu
                 label="Acciones de la nota"
                 items={[
+                  onCopyComment && {
+                    label: 'Copiar a proyecto',
+                    icon: 'copy',
+                    onClick: () => onCopyComment(c),
+                  },
                   {
                     label: 'Mover a proyecto',
                     icon: 'move',

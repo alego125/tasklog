@@ -682,7 +682,7 @@ export function MoveCommentModal({
   )
 }
 
-export function CopyTaskModal({ task, projects, onCopy, onClose }) {
+export function CopyToProjectModal({ kind, text, projects, onCopy, onClose }) {
   const [projectId, setProjectId] = useState(null)
   const [open, setOpen] = useState(false)
   const listId = useId()
@@ -691,6 +691,7 @@ export function CopyTaskModal({ task, projects, onCopy, onClose }) {
   const [error, setError] = useState(null)
   const selectedProject = projects.find((project) => project.id === projectId)
   const canCopy = !saving && Boolean(selectedProject)
+  const title = `Copiar ${kind} a proyecto`
 
   const save = async () => {
     if (!canCopy) return
@@ -709,11 +710,11 @@ export function CopyTaskModal({ task, projects, onCopy, onClose }) {
   }
 
   return (
-    <Backdrop onClose={close} label="Copiar tarea a proyecto" onSubmit={save}>
+    <Backdrop onClose={close} label={title} onSubmit={save}>
       <div className="proj-title">
-        <Icon name="copy" size={15} /> Copiar tarea a proyecto
+        <Icon name="copy" size={15} /> {title}
       </div>
-      <p style={{ color: 'var(--text-secondary)' }}>{task.title}</p>
+      <p className="comment-text" style={{ color: 'var(--text-secondary)' }}>{text}</p>
       {projects.length ? (
         <div className="copy-project-picker">
           <span>Proyecto de destino</span>
@@ -756,7 +757,7 @@ export function CopyTaskModal({ task, projects, onCopy, onClose }) {
         </div>
       ) : (
         <p style={{ color: 'var(--text-secondary)' }}>
-          No hay proyectos activos disponibles para recibir la tarea.
+          No hay proyectos activos disponibles.
         </p>
       )}
       {error && (
@@ -774,7 +775,7 @@ export function CopyTaskModal({ task, projects, onCopy, onClose }) {
           Cancelar
         </button>
         <button type="submit" style={S.btnPrimary} disabled={!canCopy}>
-          {saving ? 'Copiando…' : 'Copiar tarea'}
+          {saving ? 'Copiando…' : `Copiar ${kind}`}
         </button>
       </div>
     </Backdrop>
