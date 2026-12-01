@@ -821,6 +821,7 @@ export default function MeetingBoard({
                 onEditTask={(pId, task) => setEditTask({ pId, task })}
                 onCopyTask={(item) => setCopyItem({ kind: 'tarea', item })}
                 onCopyComment={(item) => setCopyItem({ kind: 'nota', item })}
+                onCopyNoteToProject={(item) => setCopyItem({ kind: 'nota', item })}
                 onEditDueDate={(pId, task) => setEditDueDate({ pId, task })}
                 onEditCreatedAt={(type, pId, tId, item) =>
                   setEditCreatedAt({ type, pId, tId, item })

@@ -36,6 +36,7 @@ export default function ProjectCard({
   onCopyComment,
   onMoveNote,
   onMoveNoteToProject,
+  onCopyNoteToProject,
   onAddComment,
   newComment,
   onNewCommentChange,
@@ -485,6 +486,11 @@ export default function ProjectCard({
                     <ActionMenu
                       label="Acciones de la nota"
                       items={[
+                        onCopyNoteToProject && {
+                          label: 'Copiar a proyecto',
+                          icon: 'copy',
+                          onClick: () => onCopyNoteToProject(item),
+                        },
                         onMoveNoteToProject && {
                           label: 'Mover a proyecto',
                           icon: 'move',

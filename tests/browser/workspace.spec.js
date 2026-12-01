@@ -532,7 +532,7 @@ test('keyboard saves task dates and notes and closes their editors', async ({ pa
   ])
 })
 
-test('copies a meeting task and copies or moves its note to the selected project', async ({ page }) => {
+test('copies meeting tasks and copies or moves meeting notes to the selected project', async ({ page }) => {
   await mockApi(page)
   const meeting = { id: 10, name: 'Reunión semanal', owner_id: alice.id }
   const sourceTask = {
@@ -590,7 +590,7 @@ test('copies a meeting task and copies or moves its note to the selected project
   await page.route('**/api/project-notes', (route) => {
     const data = route.request().postDataJSON()
     noteRequests.push(data)
-    const note = { ...data, id: 41, created_at: sourceTask.created_at }
+    const note = { ...data, id: 40 + noteRequests.length * 2, created_at: sourceTask.created_at }
     destination.notes.push(note)
     return route.fulfill({ status: 201, json: note })
   })
@@ -603,7 +603,7 @@ test('copies a meeting task and copies or moves its note to the selected project
     }
     const movedNote = {
       ...sourceTask.comments[0],
-      id: 42,
+      id: 45,
       project_id: data.project_id,
       created_at: sourceTask.created_at,
     }
@@ -692,6 +692,15 @@ test('copies a meeting task and copies or moves its note to the selected project
 
   const standaloneNote = page.locator('#project-10 .project-note-row')
   await standaloneNote.getByRole('button', { name: 'Acciones de la nota' }).click()
+  await page.getByRole('menuitem', { name: 'Copiar a proyecto', exact: true }).click()
+  await noteDialog.getByRole('button', { name: /^Proyecto de destino:/ }).click()
+  await noteDialog.getByRole('button', { name: destination.name, exact: true }).click()
+  await noteDialog.getByRole('button', { name: 'Copiar nota', exact: true }).click()
+  await expect(noteDialog).toHaveCount(0)
+  await expect(standaloneNote.getByText(topicNote.text)).toBeVisible()
+  expect(noteRequests.at(-1)).toEqual({ project_id: destination.id, text: topicNote.text })
+
+  await standaloneNote.getByRole('button', { name: 'Acciones de la nota' }).click()
   await page.getByRole('menuitem', { name: 'Mover a proyecto', exact: true }).click()
   await moveDialog.getByRole('button', { name: /^Proyecto de destino:/ }).click()
   await moveDialog.getByRole('button', { name: destination.name, exact: true }).click()
@@ -703,7 +712,7 @@ test('copies a meeting task and copies or moves its note to the selected project
   await nav.getByRole('button', { name: 'Proyectos', exact: true }).click()
   await page.getByRole('button', { name: destination.name, exact: true }).click()
   await expect(page.locator('#project-2 .project-note-row').getByText('Nota de la reunión')).toHaveCount(2)
-  await expect(page.locator('#project-2 .project-note-row').getByText(topicNote.text)).toBeVisible()
+  await expect(page.locator('#project-2 .project-note-row').getByText(topicNote.text)).toHaveCount(2)
   const copy = page.locator('#project-2 #task-30')
   await expect(copy.getByRole('button', { name: sourceTask.title, exact: true })).toBeVisible()
   await expect(copy.getByRole('checkbox')).toHaveAttribute('aria-checked', 'false')
