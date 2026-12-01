@@ -125,6 +125,32 @@ describe('multi-user isolation and integrity', () => {
       0
     )
   })
+  it('moves a standalone meeting note to an active project and preserves its identity', async () => {
+    const meeting = (await api('post', '/api/meetings', a)
+      .send({ name: 'Meeting with a standalone note' }).expect(201)).body
+    const topic = (await api('post', '/api/projects', a)
+      .send({ name: 'Topic with a standalone note', meeting_id: meeting.id }).expect(201)).body
+    const note = (await api('post', '/api/project-notes', a)
+      .send({ project_id: topic.id, text: 'Standalone meeting note' }).expect(201)).body
+    const endpoint = `/api/project-notes/${note.id}/move-to-project`
+    await api('post', endpoint, b).send({ project_id: pb.id }).expect(403)
+    await api('post', endpoint, a).send({ project_id: pb.id }).expect(403)
+    await api('post', endpoint, a).send({ project_id: topic.id }).expect(400)
+    expect((await db.query('SELECT project_id FROM project_notes WHERE id=$1', [note.id])).rows[0].project_id)
+      .toBe(topic.id)
+    const { body } = await api('post', endpoint, a).send({ project_id: pa.id }).expect(200)
+    expect(body).toMatchObject({
+      id: note.id,
+      project_id: pa.id,
+      text: note.text,
+      author_id: note.author_id,
+      created_at: note.created_at,
+    })
+    const retry = await api('post', endpoint, a).send({ project_id: pa.id }).expect(200)
+    expect(retry.body).toEqual(body)
+    await api('delete', `/api/project-notes/${note.id}`, a).expect(200)
+    await api('delete', `/api/meetings/${meeting.id}`, a).expect(200)
+  })
   it('preserves priority on date-only edits and supports explicit clearing', async () => {
     const r = await api('put', `/api/tasks/${ta.id}`, a)
       .send({ due_date: '2026-12-20' })

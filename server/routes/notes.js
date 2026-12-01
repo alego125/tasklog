@@ -83,6 +83,32 @@ module.exports = function noteRoutes(app, { db, auth }) {
     })
   )
   app.post(
+    '/api/project-notes/:id/move-to-project',
+    auth.requireAuth,
+    route(async (req, res) => {
+      const id = v.id(req.params.id),
+        projectId = v.id(req.body.project_id, 'project_id')
+      const moved = await transaction(db, async (client) => {
+        const note = (
+          await client.query('SELECT * FROM project_notes WHERE id=$1 FOR UPDATE', [id])
+        ).rows[0]
+        if (!note) fail(404, 'Nota no encontrada')
+        const permissions = access(client)
+        const source = await permissions.member(note.project_id, req.user.id)
+        const target = await permissions.member(projectId, req.user.id)
+        if (target.meeting_id || target.archived) fail(400, 'Seleccioná un proyecto activo')
+        if (source.id === target.id) return note
+        if (!source.meeting_id) fail(400, 'La nota debe pertenecer a un tema de reunión')
+        const result = await client.query(
+          'UPDATE project_notes SET project_id=$1 WHERE id=$2 RETURNING *',
+          [projectId, id]
+        )
+        return result.rows[0]
+      })
+      res.json(moved)
+    })
+  )
+  app.post(
     '/api/comments/:id/move-to-project',
     auth.requireAuth,
     route(async (req, res) => {

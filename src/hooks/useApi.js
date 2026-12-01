@@ -116,6 +116,8 @@ export const api = {
   updateProjectNote: (id, data) =>
     request('PUT', `/project-notes/${id}`, typeof data === 'string' ? { text: data } : data),
   deleteProjectNote: (id) => request('DELETE', `/project-notes/${id}`),
+  moveTopicNoteToProject: (id, project_id) =>
+    request('POST', `/project-notes/${id}/move-to-project`, { project_id }),
   moveNoteToTask: (id, task_id) =>
     request('POST', `/project-notes/${id}/move-to-task`, { task_id }),
   // Backup

@@ -62,7 +62,7 @@ export default function MeetingBoard({
   const [editCreatedAt, setEditCreatedAt] = useState(null)
   const [confirm, setConfirm] = useState(null)
   const [moveNote, setMoveNote] = useState(null)
-  const [moveComment, setMoveComment] = useState(null)
+  const [moveNoteDestination, setMoveNoteDestination] = useState(null)
   const [participantsOpen, setParticipantsOpen] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [exportingListing, setExportingListing] = useState(false)
@@ -352,31 +352,31 @@ export default function MeetingBoard({
           onClose={() => setMoveNote(null)}
         />
       )}
-      {moveComment && (
+      {moveNoteDestination && (
         <ProjectTransferModal
           action="Mover"
           kind="nota"
-          target={moveComment.toTopic ? 'tema' : 'proyecto'}
-          text={moveComment.comment.text}
-          projects={moveComment.toTopic ? proj.projects : destinationProjects}
+          target={moveNoteDestination.toTopic ? 'tema' : 'proyecto'}
+          text={moveNoteDestination.note.text}
+          projects={moveNoteDestination.toTopic ? proj.projects : destinationProjects}
           onTransfer={async (projectId) => {
             try {
-              await proj.doMoveCommentToProject(
-                moveComment.comment,
-                moveComment.pId,
-                moveComment.tId,
-                projectId,
-              )
+              const { note, pId, tId } = moveNoteDestination
+              if (tId == null) {
+                await proj.doMoveTopicNoteToProject(note, pId, projectId)
+              } else {
+                await proj.doMoveCommentToProject(note, pId, tId, projectId)
+              }
             } catch (error) {
               throw new Error(errMsg(error), { cause: error })
             }
-            if (!moveComment.toTopic) onProjectNoteMoved()
-            setMoveComment(null)
+            if (!moveNoteDestination.toTopic) onProjectNoteMoved()
+            setMoveNoteDestination(null)
             toast(
-              moveComment.toTopic ? 'Nota movida al tema' : 'Nota movida al proyecto',
+              moveNoteDestination.toTopic ? 'Nota movida al tema' : 'Nota movida al proyecto',
             )
           }}
-          onClose={() => setMoveComment(null)}
+          onClose={() => setMoveNoteDestination(null)}
         />
       )}
       {participantsOpen && (
@@ -831,12 +831,13 @@ export default function MeetingBoard({
                 }
                 onDeleteComment={proj.doDeleteComment}
                 onMoveComment={(comment, pId, tId) =>
-                  setMoveComment({ comment, pId, tId })
+                  setMoveNoteDestination({ note: comment, pId, tId })
                 }
                 onMoveCommentToTopic={(comment, pId, tId) =>
-                  setMoveComment({ comment, pId, tId, toTopic: true })
+                  setMoveNoteDestination({ note: comment, pId, tId, toTopic: true })
                 }
                 onMoveNote={(note, pId) => setMoveNote({ note, pId })}
+                onMoveNoteToProject={(note, pId) => setMoveNoteDestination({ note, pId })}
                 onAddComment={(pId, tId, text) => {
                   setNewComment((p) => ({ ...p, [tId]: '' }))
                   proj

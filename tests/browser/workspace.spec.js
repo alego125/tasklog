@@ -544,7 +544,15 @@ test('copies a meeting task and copies or moves its note to the selected project
     due_date: '2026-12-20',
     comments: [{ id: 40, text: 'Nota de la reunión' }],
   }
-  const topic = { ...project(alice), id: 10, meeting_id: 10, name: 'Planificación', tasks: [sourceTask] }
+  const topicNote = { id: 43, project_id: 10, text: 'Nota directa del tema', created_at: sourceTask.created_at }
+  const topic = {
+    ...project(alice),
+    id: 10,
+    meeting_id: 10,
+    name: 'Planificación',
+    tasks: [sourceTask],
+    notes: [topicNote],
+  }
   const firstProject = { ...project(alice), name: 'Primer proyecto', tasks: [] }
   const destination = { ...project(alice), id: 2, name: 'Proyecto de destino', tasks: [] }
   const otherProjects = Array.from({ length: 18 }, (_, index) => ({
@@ -602,6 +610,14 @@ test('copies a meeting task and copies or moves its note to the selected project
     sourceTask.comments = []
     destination.notes.push(movedNote)
     return route.fulfill({ json: { note: movedNote, deletedCommentId: 40 } })
+  })
+
+  await page.route('**/api/project-notes/43/move-to-project', (route) => {
+    const { project_id } = route.request().postDataJSON()
+    const moved = { ...topicNote, project_id }
+    topic.notes = []
+    destination.notes.push(moved)
+    return route.fulfill({ json: moved })
   })
 
   await page.goto('/')
@@ -674,9 +690,20 @@ test('copies a meeting task and copies or moves its note to the selected project
   await expect(originalNote).toHaveCount(0)
   expect(moveRequests).toEqual([{ project_id: destination.id }, { project_id: destination.id }])
 
+  const standaloneNote = page.locator('#project-10 .project-note-row')
+  await standaloneNote.getByRole('button', { name: 'Acciones de la nota' }).click()
+  await page.getByRole('menuitem', { name: 'Mover a proyecto', exact: true }).click()
+  await moveDialog.getByRole('button', { name: /^Proyecto de destino:/ }).click()
+  await moveDialog.getByRole('button', { name: destination.name, exact: true }).click()
+  const standaloneMove = page.waitForRequest('**/api/project-notes/43/move-to-project')
+  await move.click()
+  expect((await standaloneMove).postDataJSON()).toEqual({ project_id: destination.id })
+  await expect(standaloneNote).toHaveCount(0)
+
   await nav.getByRole('button', { name: 'Proyectos', exact: true }).click()
   await page.getByRole('button', { name: destination.name, exact: true }).click()
   await expect(page.locator('#project-2 .project-note-row').getByText('Nota de la reunión')).toHaveCount(2)
+  await expect(page.locator('#project-2 .project-note-row').getByText(topicNote.text)).toBeVisible()
   const copy = page.locator('#project-2 #task-30')
   await expect(copy.getByRole('button', { name: sourceTask.title, exact: true })).toBeVisible()
   await expect(copy.getByRole('checkbox')).toHaveAttribute('aria-checked', 'false')

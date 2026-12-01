@@ -209,6 +209,20 @@ export function useProjects(meetingId) {
             : p
         )
     )
+  const doMoveTopicNoteToProject = (note, topicId, projectId) =>
+    mutate(
+      () => api.moveTopicNoteToProject(note.id, projectId),
+      (items) =>
+        items.map((p) =>
+          p.id === topicId
+            ? {
+                ...p,
+                notes: p.notes.filter((n) => n.id !== note.id),
+                notes_count: Math.max(0, (p.notes_count ?? p.notes.length) - 1),
+              }
+            : p
+        )
+    )
   const doMoveNoteToTask = (note, pId, tId) =>
     mutate(
       () => api.moveNoteToTask(note.id, tId),
@@ -264,6 +278,7 @@ export function useProjects(meetingId) {
     doSaveEditNote,
     doDeleteProjectNote,
     doMoveNoteToTask,
+    doMoveTopicNoteToProject,
     doBackup,
   }
 }
