@@ -90,7 +90,7 @@ async function main() {
       )
       if (!existing.rows.length) {
         account = await call('/auth/register', {
-          name: 'Demo TaskLog',
+          name: 'Demo Cursor',
           username: 'demo',
           email: 'demo@tasklog.local',
           password: 'TasklogDemo2026!',

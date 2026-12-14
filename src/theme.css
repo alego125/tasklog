@@ -213,11 +213,16 @@ svg {
 .brand-symbol {
   width: 30px;
   height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 9px;
-  background: var(--btn-primary);
-  color: var(--btn-primary-text);
+  display: block;
+}
+.brand.brand--loading {
+  flex-direction: column;
+  gap: 14px;
+  font-size: 26px;
+}
+.brand--loading .brand-symbol {
+  width: 84px;
+  height: 84px;
 }
 .brand-link {
   text-decoration: none;
@@ -1294,10 +1299,6 @@ svg {
 }
 .auth-story .brand {
   color: var(--text-primary);
-}
-.auth-story .brand-symbol {
-  background: var(--btn-primary);
-  color: var(--btn-primary-text);
 }
 .auth-story-content {
   width: min(100%, 640px);

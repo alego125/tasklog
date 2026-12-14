@@ -119,7 +119,7 @@ export function exportExcel(projects) {
   const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = `TaskLog_${new Date().toISOString().split('T')[0]}.xls`
+  a.download = `Cursor_${new Date().toISOString().split('T')[0]}.xls`
   a.click()
   URL.revokeObjectURL(a.href)
 }
@@ -149,13 +149,13 @@ export function exportReportPrompt(projects) {
   const activeProjects = projects.filter((p) => !p.archived)
 
   let lines = []
-  lines.push(`PROMPT PARA GENERACIÓN DE INFORME — TASKLOG`)
+  lines.push(`PROMPT PARA GENERACIÓN DE INFORME — CURSOR`)
   lines.push(`Fecha de generación: ${fecha}`)
   lines.push(``)
   lines.push(`---`)
   lines.push(``)
   lines.push(
-    `Sos un asistente de gestión de proyectos. A continuación te proporciono los datos actuales de todos los proyectos activos de la aplicación TaskLog. Tu tarea es generar un informe ejecutivo completo, visualmente organizado y fácil de leer, que incluya:`
+    `Sos un asistente de gestión de proyectos. A continuación te proporciono los datos actuales de todos los proyectos activos de la aplicación Cursor. Tu tarea es generar un informe ejecutivo completo, visualmente organizado y fácil de leer, que incluya:`
   )
   lines.push(``)
   lines.push(`1. Un resumen general del estado de todos los proyectos`)
@@ -228,7 +228,7 @@ export function exportReportPrompt(projects) {
   const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = `tasklog_prompt_informe_${fecha.replace(/\//g, '-')}.txt`
+  a.download = `cursor_prompt_informe_${fecha.replace(/\//g, '-')}.txt`
   a.click()
   URL.revokeObjectURL(a.href)
 }

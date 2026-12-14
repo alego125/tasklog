@@ -56,12 +56,10 @@ export default function Icon({ name = 'grid', size = 18, ...props }) {
     </svg>
   )
 }
-export function Brand() {
+export function Brand({ className = '' }) {
   return (
-    <span className="brand">
-      <span className="brand-symbol">
-        <Icon name="check" size={23} />
-      </span>
+    <span className={`brand ${className}`}>
+      <img className="brand-symbol" src="/cursor.svg" alt="" width={30} height={30} />
       <span>Cursor</span>
     </span>
   )

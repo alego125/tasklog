@@ -11,7 +11,7 @@ async function start() {
   try {
     await migrate(db)
     const app = createApp({ db, secret })
-    const server = app.listen(process.env.PORT || 3001, () => console.log('TaskLog API lista'))
+    const server = app.listen(process.env.PORT || 3001, () => console.log('Cursor API lista'))
     async function shutdown() {
       server.close(async () => {
         await db.end()
@@ -28,7 +28,7 @@ async function start() {
 }
 if (require.main === module)
   start().catch((error) => {
-    console.error('No se pudo iniciar TaskLog:', error.message)
+    console.error('No se pudo iniciar Cursor:', error.message)
     process.exitCode = 1
   })
 module.exports = { start }

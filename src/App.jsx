@@ -1,4 +1,4 @@
-import Icon from './components/Icon.jsx'
+import Icon, { Brand } from './components/Icon.jsx'
 import WorkspaceToolbar from './components/WorkspaceToolbar.jsx'
 import React, { useState, useMemo, useEffect, lazy, Suspense } from 'react'
 import { api, isNetworkError } from './hooks/useApi.js'
@@ -329,28 +329,7 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
         }}
       >
         <style>{`@keyframes flowbar{0%{transform:translateX(-100%)}100%{transform:translateX(400%)}}`}</style>
-        <img
-          src="/logo.png"
-          alt="TaskLog"
-          style={{
-            width: 84,
-            height: 84,
-            borderRadius: 20,
-            objectFit: 'cover',
-            boxShadow: '0 4px 24px rgba(44,38,32,0.15)',
-            marginBottom: 4,
-          }}
-        />
-        <div
-          className="app-logo-text"
-          style={{
-            fontSize: 26,
-            color: 'var(--text-primary)',
-            letterSpacing: '-0.5px',
-          }}
-        >
-          TaskLog
-        </div>
+        <Brand className="brand--loading" />
         <div
           style={{
             fontSize: 13,

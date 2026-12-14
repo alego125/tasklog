@@ -240,7 +240,7 @@ export function useProjects(meetingId) {
   const doBackup = async () =>
     download(
       JSON.stringify(await api.backup(), null, 2),
-      `tasklog_backup_${new Date().toISOString().slice(0, 10)}.json`,
+      `cursor_backup_${new Date().toISOString().slice(0, 10)}.json`,
       'application/json'
     )
   return {

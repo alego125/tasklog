@@ -1,4 +1,4 @@
-# TaskLog
+# Cursor
 
 Gestión de proyectos, tareas, bitácoras y reuniones. React 18 + Vite 8 en el frontend; Express 4 y PostgreSQL en la API. Requiere Node.js 24 o posterior; desarrollo y CI utilizan Node 24.
 

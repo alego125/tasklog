@@ -7,7 +7,7 @@ module.exports = function backupRoutes(app, { db, auth }) {
     auth.requireAuth,
     route(async (req, res) => {
       const backup = await exportBackup(db, req.user)
-      res.attachment(`tasklog_backup_${new Date().toISOString().slice(0, 10)}.json`).json(backup)
+      res.attachment(`cursor_backup_${new Date().toISOString().slice(0, 10)}.json`).json(backup)
     })
   )
   app.post(
