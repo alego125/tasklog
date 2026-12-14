@@ -1961,3 +1961,88 @@ svg {
 .copy-project-options > button:focus-visible {
   outline-offset: -3px;
 }
+
+
+.new-project-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  margin-bottom: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+}
+.new-project-form > input {
+  flex: 1 1 200px;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--text-primary);
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.new-project-colors {
+  display: grid;
+  grid-template-columns: repeat(8, 28px);
+  gap: 4px;
+  width: max-content;
+}
+.new-project-colors > button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+}
+.new-project-colors > button::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--swatch-color);
+}
+.new-project-colors > button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.new-project-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+@media (max-width: 600px) {
+  .page-heading > .page-create {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    gap: 0;
+  }
+  .page-create > span {
+    display: none;
+  }
+  .new-project-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .new-project-form > input {
+    width: 100%;
+    font-size: 16px;
+  }
+  .new-project-colors {
+    grid-template-columns: repeat(4, 44px);
+  }
+  .new-project-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-left: 0;
+  }
+}

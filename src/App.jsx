@@ -945,6 +945,9 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
             {viewMode !== 'meetings' && (
               <button
                 className="button button-primary page-create"
+                type="button"
+                aria-label="Nuevo proyecto"
+                aria-expanded={newProjOpen}
                 onClick={() => {
                   setNewProjOpen(true)
                   setArchiveView(false)
@@ -952,7 +955,7 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
                 }}
               >
                 <Icon name="plus" />
-                Nuevo proyecto
+                <span>Nuevo proyecto</span>
               </button>
             )}
           </div>
@@ -1098,85 +1101,51 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
 
           {/* Nuevo proyecto */}
           {newProjOpen && (
-            <div
-              style={{
-                background: 'var(--bg-elevated)',
-                border: '1px solid var(--border-soft)',
-                borderRadius: 12,
-                padding: 14,
-                marginBottom: 16,
-                display: 'flex',
-                gap: 10,
-                flexWrap: 'wrap',
-                alignItems: 'center',
+            <form
+              className="new-project-form"
+              aria-label="Crear proyecto"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (!newProjName.trim()) return
+                proj
+                  .doAddProject(newProjName, newProjColor)
+                  .then((project) => {
+                    setNewProjName('')
+                    setNewProjOpen(false)
+                    toast('Proyecto creado')
+                    scrollToNewProject(project.id)
+                  })
+                  .catch((error) => toast(errMsg(error), 'error'))
               }}
             >
               <input
+                aria-label="Nombre del proyecto"
                 placeholder="Nombre del proyecto..."
                 value={newProjName}
                 onChange={(e) => setNewProjName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && newProjName.trim()) {
-                    proj
-                      .doAddProject(newProjName, newProjColor)
-                      .then((project) => {
-                        setNewProjName('')
-                        setNewProjOpen(false)
-                        toast('Proyecto creado')
-                        scrollToNewProject(project.id)
-                      })
-                      .catch((e) => toast(errMsg(e), 'error'))
-                  }
-                }}
-                style={{ ...S.input, flex: 1 }}
                 autoFocus
               />
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {COLORS.map((c) => (
+              <div className="new-project-colors" role="group" aria-label="Color del proyecto">
+                {COLORS.map((color) => (
                   <button
                     type="button"
-                    aria-label={`Color ${c}`}
-                    aria-pressed={newProjColor === c}
-                    key={c}
-                    onClick={() => setNewProjColor(c)}
-                    style={{
-                      width: 22,
-                      height: 22,
-                      borderRadius: '50%',
-                      background: c,
-                      cursor: 'pointer',
-                      border:
-                        newProjColor === c
-                          ? '3px solid white'
-                          : '3px solid transparent',
-                      boxSizing: 'border-box',
-                    }}
+                    aria-label={`Color ${color}`}
+                    aria-pressed={newProjColor === color}
+                    key={color}
+                    onClick={() => setNewProjColor(color)}
+                    style={{ '--swatch-color': color }}
                   />
                 ))}
               </div>
-              <button
-                onClick={() => {
-                  proj
-                    .doAddProject(newProjName, newProjColor)
-                    .then((project) => {
-                      setNewProjName('')
-                      setNewProjOpen(false)
-                      toast('Proyecto creado')
-                      scrollToNewProject(project.id)
-                    })
-                    .catch((e) => toast(errMsg(e), 'error'))
-                }}
-                style={S.btnPrimary}
-              >
-                Crear
-              </button>
-              <button
-                onClick={() => setNewProjOpen(false)}
-                style={S.btnSecondary}
-              >
-                Cancelar
-              </button>
-            </div>
+              <div className="new-project-actions">
+                <button type="button" onClick={() => setNewProjOpen(false)} style={S.btnSecondary}>
+                  Cancelar
+                </button>
+                <button type="submit" style={S.btnPrimary} disabled={!newProjName.trim()}>
+                  Crear
+                </button>
+              </div>
+            </form>
           )}
 
           {/* Resultados búsqueda en bitácoras */}
