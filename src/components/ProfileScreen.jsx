@@ -111,6 +111,9 @@ export default function ProfileScreen({ user, onSave, onClose }) {
           <div style={{ fontSize: 12, color: 'var(--text-faint)' }}>
             @{username || '...'}
           </div>
+          {Number.isSafeInteger(user.id) && user.id > 0 && (
+            <div style={S.hint}>ID de cuenta: {user.id}</div>
+          )}
         </div>
       </div>
 
