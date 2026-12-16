@@ -385,3 +385,78 @@ describe('sessions and configuration', () => {
     ).toThrow()
   })
 })
+
+describe('scoped due digest integration', () => {
+  const path = '/api/integrations/due-digest'
+  const authHeader = 'Bearer cursor_digest_' + 'a'.repeat(64)
+  const options = () => ({
+    userId: a.user.id,
+    tokenHash: require('node:crypto').createHash('sha256').update(authHeader.slice(7)).digest('hex'),
+    now: () => new Date('2026-12-17T01:00:00Z'),
+  })
+
+  it('is off by default and rejects missing, wrong and ordinary session credentials', async () => {
+    await request(createApp({ db, secret, dueDigest: {} })).get(path).expect(404)
+    const report = request(createApp({ db, secret, dueDigest: options() }))
+    await report.get(path).expect(401)
+    await report.get(path).set('Authorization', 'Bearer cursor_digest_' + 'b'.repeat(64)).expect(401)
+    await report.get(path).set('Authorization', `Bearer ${a.token}`).expect(401)
+    await report.get(path + '?user_id=2').set('Authorization', authHeader).expect(400)
+  })
+
+  it('cannot change tasks or access projects, backups, comments or user details', async () => {
+    const report = request(createApp({ db, secret, dueDigest: options() }))
+    const methods = ['post', 'put', 'patch', 'delete', 'head', 'options']
+    for (const method of methods)
+      await report[method](path).set('Authorization', authHeader).expect(405)
+    for (const target of ['/api/auth/me', '/api/projects', '/api/backup'])
+      await report.get(target).set('Authorization', authHeader).expect(401)
+    await report.put('/api/tasks/' + ta.id).set('Authorization', authHeader)
+      .send({ title: 'No edit allowed' }).expect(401)
+  })
+
+  it('returns only approved fields and task states, scoped to current active membership', async () => {
+    const makeProject = async (name, owner, archived = false, meetingId = null) => (
+      await db.query('INSERT INTO projects (name, owner_id, archived, meeting_id) VALUES ($1,$2,$3,$4) RETURNING id',
+        [name, owner, archived, meetingId])
+    ).rows[0].id
+    const alice = a.user.id
+    const bob = b.user.id
+    const active = await makeProject('Visible project', alice)
+    const foreign = await makeProject('Unshared project', bob)
+    const archived = await makeProject('Archived project', alice, true)
+    const meeting = (await db.query('INSERT INTO meetings (name, owner_id) VALUES ($1,$2) RETURNING id',
+      ['Meeting not in digest', alice])).rows[0].id
+    const topic = await makeProject('Meeting topic', alice, false, meeting)
+    await db.query('INSERT INTO project_members (project_id,user_id) VALUES ($1,$4),($2,$4),($3,$4)',
+      [active, archived, topic, alice])
+    const fixtures = [
+      [active, 'Digest overdue', '2026-12-15', false, '  Assigned  '],
+      [active, 'Digest today', '2026-12-16', false, null],
+      [active, 'Digest upcoming', '2026-12-19', false, '  '],
+      [active, 'Not yet due', '2026-12-20', false, null],
+      [active, 'Completed', '2026-12-15', true, null],
+      [active, 'No due date', null, false, null],
+      [foreign, 'Other user', '2026-12-15', false, null],
+      [archived, 'Archived', '2026-12-15', false, null],
+      [topic, 'Meeting task', '2026-12-15', false, null],
+    ]
+    for (const row of fixtures)
+      await db.query('INSERT INTO tasks (project_id,title,due_date,done,responsible) VALUES ($1,$2,$3,$4,$5)', row)
+    const report = request(createApp({ db, secret, dueDigest: options() }))
+    const get = () => report.get(path).set('Authorization', authHeader).expect(200)
+    const result = await get()
+    expect(result.headers['cache-control']).toContain('no-store')
+    expect(result.headers['access-control-allow-origin']).toBeUndefined()
+    expect(result.body.as_of).toBe('2026-12-16')
+    const fixtureTitles = new Set(fixtures.map(([, title]) => title))
+    const rows = result.body.tasks.filter(row => fixtureTitles.has(row.task))
+    expect(rows).toEqual([
+      { project: 'Visible project', task: 'Digest overdue', due_date: '2026-12-15', responsible: 'Assigned', status: 'overdue' },
+      { project: 'Visible project', task: 'Digest today', due_date: '2026-12-16', responsible: null, status: 'today' },
+      { project: 'Visible project', task: 'Digest upcoming', due_date: '2026-12-19', responsible: null, status: 'upcoming' },
+    ])
+    await db.query('DELETE FROM project_members WHERE project_id=$1 AND user_id=$2', [active, alice])
+    expect((await get()).body.tasks.some(row => fixtureTitles.has(row.task))).toBe(false)
+  })
+})
