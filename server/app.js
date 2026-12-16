@@ -3,11 +3,13 @@ const cors = require('cors')
 const authFactory = require('./auth')
 const createStore = require('./projects-store')
 const { errorHandler, route } = require('./http')
+const { registerDueDigest } = require('./routes/due-digest')
 function createApp({
   db,
   secret = authFactory.jwtSecret(),
   frontendUrl = process.env.FRONTEND_URL,
   rateLimit,
+  dueDigest = { userId: process.env.CURSOR_DIGEST_USER_ID, tokenHash: process.env.CURSOR_DIGEST_TOKEN_SHA256 },
 } = {}) {
   if (!db) throw new Error('Database is required')
   const app = express()
@@ -15,6 +17,8 @@ function createApp({
   if (!Number.isInteger(hops) || hops < 0 || hops > 2) throw new Error('TRUST_PROXY_HOPS inválido')
   app.set('trust proxy', hops)
   app.disable('x-powered-by')
+  // Server-to-server integration: register before CORS and body parsers.
+  registerDueDigest(app, { db, ...dueDigest })
   app.use(
     cors({
       origin: frontendUrl
