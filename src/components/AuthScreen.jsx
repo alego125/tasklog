@@ -6,9 +6,11 @@ import mascot from '../assets/login-mascot.webp'
 import companyLogo from '../assets/capsa-capex.webp'
 
 export default function AuthScreen({ onAuth }) {
+  const [night, setNight] = useState(() => localStorage.getItem('ft_theme') !== 'light')
   useEffect(() => {
-    document.body.classList.remove('dark')
-  }, [])
+    document.body.classList.toggle('dark', night)
+    localStorage.setItem('ft_theme', night ? 'dark' : 'light')
+  }, [night])
 
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
@@ -53,6 +55,9 @@ export default function AuthScreen({ onAuth }) {
   }
   return (
     <main className="auth-layout">
+      <button type="button" className="button auth-theme" onClick={() => setNight(!night)}>
+        {night ? 'Modo claro' : 'Modo oscuro'}
+      </button>
       <section className="auth-story">
         <Brand />
         <div className="auth-story-content">

@@ -8,7 +8,7 @@ export function useProjectFilters(
   const baseTaskFilter = (t) => {
     const st = getStatus(t.due_date, t.done)
     return (
-      (filterStatuses.length === 0 || filterStatuses.includes(st)) &&
+      (filterStatuses.length === 0 || filterStatuses.includes(st) || (filterStatuses.includes('pending') && !t.done)) &&
       (filterProject === 'all' || t.projectId === parseInt(filterProject)) &&
       (showDone || !t.done) &&
       (!filterDateFrom || (t.due_date && String(t.due_date).slice(0, 10) >= filterDateFrom)) &&

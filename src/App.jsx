@@ -155,9 +155,9 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
   }, [])
 
   useEffect(() => {
-    if (search.trim() || viewMode === 'bitacoras')
+    if (search.trim() || viewMode === 'bitacoras' || (viewMode === 'projects' && filterStatuses.length))
       proj.ensureAllHistory().catch((e) => toast(errMsg(e), 'error'))
-  }, [search, viewMode])
+  }, [search, viewMode, filterStatuses])
   const expandTask = (id) => {
     if (!id) {
       setExpanded(null)
@@ -210,6 +210,18 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
     filterDateTo,
   })
 
+  // Open matching projects when the search or status selection changes.
+  const matchedProjects = [...new Set([
+    ...filtered.map(t => t.projectId),
+    ...filteredProjectNotes.map(n => n.projectId),
+  ])].join(',')
+  useEffect(() => {
+    if (viewMode !== 'projects' || (!filterStatuses.length && !search.trim()) || !matchedProjects) return
+    setCollapsedProjects(prev => ({
+      ...prev,
+      ...Object.fromEntries(matchedProjects.split(',').map(id => [id, false])),
+    }))
+  }, [filterStatuses, search, viewMode, matchedProjects])
   const doneTasks = proj.allTasks.filter((t) => t.done)
   // Derivado en vivo de proj.allTasks (no una copia) para que el modal de notas
   // refleje altas/ediciones/bajas de notas sin tener que cerrarlo y reabrirlo
@@ -230,11 +242,14 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
   // ── Filtros de estado combinables ───────────────────────────────
   const toggleStatusFilter = (key) => {
     if (key === null) {
+      setShowDone(true)
       setFilterStatuses([])
       return
     }
     setFilterStatuses((prev) => {
       const has = prev.includes(key)
+      if (key === 'pending') return has ? [] : ['pending']
+      prev = prev.filter(k => k !== 'pending')
       if (key === 'done' && !has) setShowDone(true) // asegurar visibilidad al activar el filtro
       return has ? prev.filter((k) => k !== key) : [...prev, key]
     })
@@ -416,7 +431,7 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
       className="workspace"
       style={{
         minHeight: '100vh',
-        background: 'var(--bg-base)',
+        background: 'transparent',
         color: 'var(--text-primary)',
       }}
     >
@@ -913,79 +928,27 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
         </main>
       ) : (
         <main id="workspace-main" className="ft-main">
-          <div className="page-heading">
-            <div>
-              <span className="eyebrow">TU ESPACIO, EN ORDEN</span>
-              <h1>
-                {
-                  {
-                    projects: 'Proyectos',
-                    tasks: 'Tus tareas',
-                    bitacoras: 'Bitácoras',
-                    kanban: 'Tu semana',
-                    meetings: 'Reuniones',
-                    dashboard: 'Resumen de tu espacio',
-                  }[viewMode]
-                }
-              </h1>
-              <p>
-                {
-                  {
-                    projects: 'Grandes ideas, próximos pasos claros.',
-                    tasks: 'Lo importante, a la vista. Una tarea a la vez.',
-                    bitacoras:
-                      'Decisiones, notas y contexto para seguir avanzando.',
-                    kanban: 'Dale espacio a tus prioridades.',
-                    meetings: 'Conversaciones que se convierten en avances.',
-                    dashboard: 'Una mirada clara a cómo viene tu trabajo.',
-                  }[viewMode]
-                }
-              </p>
-            </div>
-            {viewMode !== 'meetings' && (
-              <button
-                className="button button-primary page-create"
-                type="button"
-                aria-label="Nuevo proyecto"
-                aria-expanded={newProjOpen}
-                onClick={() => {
-                  setNewProjOpen(true)
-                  setArchiveView(false)
-                  setViewMode('projects')
-                }}
-              >
-                <Icon name="plus" />
-                <span>Nuevo proyecto</span>
-              </button>
-            )}
-          </div>
-          {viewMode !== 'meetings' && (
-            <WorkspaceToolbar
-              {...{
-                search,
-                setSearch,
-                filterProject,
-                setFilterProject,
-                projects: proj.projects,
-                showDone,
-                setShowDone,
-                filterDateFrom,
-                setFilterDateFrom,
-                filterDateTo,
-                setFilterDateTo,
-                viewMode,
-              }}
-            />
-          )}
           {!['dashboard', 'meetings', 'bitacoras'].includes(viewMode) && (
             <div className="overview-strip" aria-label="Resumen de tareas">
+              <div className="progress-head">
+                <span>Estado general</span>
+                <strong>{Math.round(100 * doneTasks.length / (proj.allTasks.length || 1))}%</strong>
+                <progress aria-label="Avance general" value={doneTasks.length} max={proj.allTasks.length || 1} />
+              </div>
               {[
                 {
-                  label: 'Todas las tareas',
+                  label: 'Todas',
                   val: proj.allTasks.length,
                   filter: null,
                   icon: 'tasks',
                   tone: 'neutral',
+                },
+                {
+                  label: 'Pendientes',
+                  val: proj.allTasks.length - doneTasks.length,
+                  filter: 'pending',
+                  icon: 'clock',
+                  tone: 'pending',
                 },
                 {
                   label: 'Por vencer',
@@ -1032,6 +995,70 @@ function WorkspaceApp({ currentUser, setCurrentUser, doLogout }) {
               ))}
             </div>
           )}
+          {viewMode !== 'meetings' && (
+            <WorkspaceToolbar
+              {...{
+                search,
+                setSearch,
+                filterProject,
+                setFilterProject,
+                projects: proj.projects,
+                showDone,
+                setShowDone,
+                filterDateFrom,
+                setFilterDateFrom,
+                filterDateTo,
+                setFilterDateTo,
+                viewMode,
+              }}
+            />
+          )}
+          <div className="page-heading">
+            <div>
+              <span className="eyebrow">TU ESPACIO, EN ORDEN</span>
+              <h1>
+                {
+                  {
+                    projects: 'Mis proyectos',
+                    tasks: 'Tus tareas',
+                    bitacoras: 'Bitácoras',
+                    kanban: 'Tu semana',
+                    meetings: 'Reuniones',
+                    dashboard: 'Resumen de tu espacio',
+                  }[viewMode]
+                }
+              </h1>
+              <p>
+                {
+                  {
+                    projects: 'Grandes ideas, próximos pasos claros.',
+                    tasks: 'Lo importante, a la vista. Una tarea a la vez.',
+                    bitacoras:
+                      'Decisiones, notas y contexto para seguir avanzando.',
+                    kanban: 'Dale espacio a tus prioridades.',
+                    meetings: 'Conversaciones que se convierten en avances.',
+                    dashboard: 'Una mirada clara a cómo viene tu trabajo.',
+                  }[viewMode]
+                }
+              </p>
+            </div>
+            {viewMode !== 'meetings' && (
+              <button
+                className="button button-primary page-create"
+                type="button"
+                aria-label="Nuevo proyecto"
+                aria-expanded={newProjOpen}
+                onClick={() => {
+                  setNewProjOpen(true)
+                  setArchiveView(false)
+                  setViewMode('projects')
+                }}
+              >
+                <Icon name="plus" />
+                <span>Nuevo proyecto</span>
+              </button>
+            )}
+          </div>
           {viewMode === 'projects' &&
             proj.projects.length === 0 &&
             !newProjOpen && (

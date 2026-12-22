@@ -276,16 +276,16 @@ test('expand all remains open after loading history and can be toggled repeatedl
   await expect(task).toHaveCount(0)
 })
 
-test('sidebar starts collapsed, stays usable and resets on reload', async ({ page }) => {
+test('sidebar starts expanded, stays usable and resets on reload', async ({ page }) => {
   await mockApi(page)
   await page.goto('/')
   await login(page)
   const sidebar = page.locator('#workspace-sidebar')
   const main = page.locator('#workspace-main')
-  await expect(page.getByRole('button', { name: 'Expandir menú lateral', exact: true })).toHaveAttribute('aria-expanded', 'false')
-  expect((await sidebar.boundingBox()).width).toBe(76)
-  await page.getByRole('button', { name: 'Expandir menú lateral', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Contraer menú lateral', exact: true })).toHaveAttribute('aria-expanded', 'true')
   expect((await sidebar.boundingBox()).width).toBeGreaterThan(76)
+
+  await expect(sidebar.getByRole('button', { name: 'Tareas', exact: true })).toBeVisible()
   const before = (await main.boundingBox()).x
   await page.getByRole('button', { name: 'Contraer menú lateral', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Expandir menú lateral', exact: true })).toHaveAttribute('aria-expanded', 'false')
@@ -294,10 +294,10 @@ test('sidebar starts collapsed, stays usable and resets on reload', async ({ pag
   await sidebar.getByRole('button', { name: 'Tareas', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Tus tareas', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Expandir menú lateral', exact: true }).click()
-  await page.evaluate(() => localStorage.setItem('cursor_sidebar_collapsed', 'false'))
+  await page.getByRole('button', { name: 'Contraer menú lateral', exact: true }).click()
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Expandir menú lateral', exact: true })).toBeVisible()
-  expect((await sidebar.boundingBox()).width).toBe(76)
+  await expect(page.getByRole('button', { name: 'Contraer menú lateral', exact: true })).toBeVisible()
+  expect((await sidebar.boundingBox()).width).toBeGreaterThan(76)
   await page.setViewportSize({ width: 390, height: 844 })
   await expect(sidebar).toBeHidden()
   expect((await main.boundingBox()).x).toBe(0)
@@ -305,7 +305,7 @@ test('sidebar starts collapsed, stays usable and resets on reload', async ({ pag
   await expect(page.getByRole('navigation', { name: 'Vistas móviles' }).getByRole('button', { name: 'Tareas', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Menú principal' }).click()
   await page.setViewportSize({ width: 1280, height: 720 })
-  await page.getByRole('button', { name: 'Expandir menú lateral', exact: true }).click()
+
   expect((await sidebar.boundingBox()).width).toBeGreaterThan(76)
 })
 
@@ -456,7 +456,7 @@ test('navigation counts projects with overdue pending tasks and hides zero', asy
   await expect(count).toHaveText('1')
   await expect(count).toBeVisible()
   await expect(count).toHaveAttribute('aria-label', '1 proyecto con tareas vencidas')
-  await page.getByRole('button', { name: 'Expandir menú lateral', exact: true }).click()
+  await page.getByRole('button', { name: 'Contraer menú lateral', exact: true }).click()
   await expect(count).toBeVisible()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Menú principal' }).click()
@@ -763,4 +763,25 @@ test('mobile project creation keeps the icon and form controls aligned', async (
     await cancel.click()
     await expect(form).toHaveCount(0)
   }
+})
+
+test('status counters expand matching projects and combine with search', async ({ page }) => {
+  await mockApi(page)
+  await page.goto('/')
+  await expect(page.getByLabel('Usuario', { exact: true })).toHaveValue('')
+  await expect(page.getByLabel('Contraseña', { exact: true })).toHaveValue('')
+  await page.getByRole('button', { name: 'Modo claro' }).click()
+  await login(page)
+  await expect(page.locator('body')).not.toHaveClass(/\bdark\b/)
+  await expect(page.locator('.proj-title')).toHaveText('Alice private project')
+  await page.locator('.overview-card.pending').click()
+  await expect(page.locator('.task-title')).toHaveText('Alice task')
+  await page.locator('.search-field input').fill('sin coincidencia')
+  await expect(page.locator('.project-card')).toHaveCount(0)
+  await page.locator('.search-field input').fill('Alice')
+  await expect(page.locator('.task-title')).toHaveText('Alice task')
+  await page.locator('.overview-card.done').click()
+  await expect(page.locator('.project-card')).toHaveCount(0)
+  await page.locator('.overview-card.neutral').click()
+  await expect(page.locator('.task-title')).toHaveText('Alice task')
 })

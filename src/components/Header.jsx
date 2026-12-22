@@ -34,7 +34,7 @@ export default function Header({
   const overdueProjectCount = projects.filter(project =>
     !project.archived && project.tasks?.some(task => getStatus(task.due_date, task.done) === 'overdue'),
   ).length
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   useEffect(() => {
     document.body.classList.toggle('sidebar-collapsed', sidebarCollapsed)
     return () => document.body.classList.remove('sidebar-collapsed')
