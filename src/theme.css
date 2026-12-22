@@ -27,20 +27,20 @@
   --project-note-button-ink: #383f59;
   --status-done-bg: #eff5d8;
   --overview-done-bg: #e0edaa;
-  --project-overdue-bg: #ffa6af;
+  --project-overdue-bg: #ff8580;
   --project-warning-bg: #ffed77;
-  --deadline-overdue-accent: #c51032;
+  --deadline-overdue-accent: #b80e0e;
   --deadline-warning-accent: #936000;
-  --task-overdue-bg: #ff8c99;
+  --task-overdue-bg: #ff6862;
   --task-warning-bg: #ffe047;
-  --task-overdue-ink: #630c20;
+  --task-overdue-ink: #350505;
   --task-warning-ink: #593400;
   --task-meta-ink: #333344;
-  --status-overdue-bg: #fff0f1;
+  --status-overdue-bg: #ffeeee;
   --status-warning-bg: #fff4db;
   --status-ok-bg: #eceef1;
   --status-done: #415000;
-  --status-overdue: #b3323f;
+  --status-overdue: #ae1010;
   --status-warning: #87530a;
   --status-ok: #4b5268;
   --shadow: 0 6px 24px #252a400c;
@@ -72,20 +72,20 @@
   --project-note-button-ink: #e5e8f4;
   --status-done-bg: #303711;
   --overview-done-bg: #464f12;
-  --project-overdue-bg: #732035;
+  --project-overdue-bg: #941616;
   --project-warning-bg: #614500;
-  --deadline-overdue-accent: #ff647a;
+  --deadline-overdue-accent: #ff6560;
   --deadline-warning-accent: #ffcf24;
-  --task-overdue-bg: #8c2037;
+  --task-overdue-bg: #b81616;
   --task-warning-bg: #735100;
-  --task-overdue-ink: #ffe0e5;
+  --task-overdue-ink: #ffffff;
   --task-warning-ink: #fff0ae;
   --task-meta-ink: #f2f1f6;
-  --status-overdue-bg: #382429;
+  --status-overdue-bg: #401818;
   --status-warning-bg: #342d20;
   --status-ok-bg: #30364b;
   --status-done: #e4f277;
-  --status-overdue: #ffabb5;
+  --status-overdue: #ff9690;
   --status-warning: #f3ce82;
   --status-ok: #c5cbdd;
   --shadow: 0 6px 24px #0002;
@@ -1724,16 +1724,16 @@ svg {
 .project-note-row { background: var(--bg-surface); }
 
 /* Stronger deadline emphasis without tinting notes or in-time tasks. */
-.task-item[data-status='overdue'] .ft-task-meta,
+.task-item[data-status='overdue'] .ft-task-meta { color: var(--task-overdue-ink); }
 .task-item[data-status='warning'] .ft-task-meta { color: var(--task-meta-ink); }
 .ft-task-meta {
   --status-overdue: var(--task-overdue-ink);
   --status-warning: var(--task-warning-ink);
 }
 .project-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; }
-.project-deadline-count { display: inline-flex; align-items: center; white-space: nowrap; font-size: 12px; font-weight: 700; line-height: 1.5; border-radius: 6px; padding: 2px 8px; }
-.project-deadline-count.overdue { color: var(--task-overdue-ink); background: var(--task-overdue-bg); }
-.project-deadline-count.warning { color: var(--task-warning-ink); background: var(--task-warning-bg); }
+.project-deadline-count { border: 2px solid #fff; display: inline-flex; align-items: center; white-space: nowrap; font-size: 12px; font-weight: 700; line-height: 1.5; border-radius: 6px; padding: 2px 8px; }
+.project-deadline-count.overdue { color: #fff; background: #c51111; }
+.project-deadline-count.warning { color: #392800; background: #ffe047; }
 .task-item[data-status='overdue'] .task-checkbox[aria-checked='false'] span {
   background: var(--bg-surface);
   border-color: var(--task-overdue-ink);
