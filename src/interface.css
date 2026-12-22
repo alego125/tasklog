@@ -314,11 +314,26 @@ body .overview-strip .warning .stat-copy strong{color:#ffe047}
 body .overview-strip .done .stat-copy strong{color:#aed033}
 .progress-head{display:grid;gap:5px;align-content:center;padding-inline:10px;font:700 11px var(--micro);text-transform:uppercase}
 .progress-head progress{height:7px;width:100%;accent-color:#aed033}
-body .project-card{border:var(--edge);border-radius:0;margin:0;background:var(--bg-elevated);box-shadow:none}
-body .project-card:not(.project-card + .project-card){border-radius:17px 17px 0 0}
-body .project-card:has(+.project-card){border-bottom:0}
-body .project-card:not(:has(+.project-card)){border-bottom-left-radius:17px;border-bottom-right-radius:17px}
-body .project-card .project-items,body .project-items>.task-item:last-child{border-radius:inherit}
+body .project-card {
+  border: var(--edge);
+  border-radius: 16px;
+  margin: 0;
+  background: var(--bg-elevated);
+  box-shadow: 2px 3px 0 #16130f;
+}
+body .project-card + .project-card {
+  margin-top: clamp(12px, 1.2vw, 16px);
+}
+body .project-card[data-alert] > .ft-proj-header {
+  border-radius: 14px 14px 0 0;
+}
+body .project-card .project-items,
+body .project-items > :last-child,
+body .project-items > .project-note-row:last-child > div:last-child,
+body .project-items > .task-item:last-child > .ft-task-row:last-child,
+body .project-items > .task-item:last-child > .ft-task-comments {
+  border-radius: 0 0 14px 14px;
+}
 body .ft-proj-header{padding-block:17px}
 body .project-title-row .proj-title{font-size:clamp(13px,1.3vw,17px)}
 body .task-title{font-size:15px;font-weight:700}

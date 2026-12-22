@@ -1731,7 +1731,7 @@ svg {
   --status-warning: var(--task-warning-ink);
 }
 .project-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; }
-.project-deadline-count { border: 2px solid #fff; display: inline-flex; align-items: center; white-space: nowrap; font-size: 12px; font-weight: 700; line-height: 1.5; border-radius: 6px; padding: 2px 8px; }
+.project-deadline-count { border: 1px solid #000; display: inline-flex; align-items: center; white-space: nowrap; font-size: 12px; font-weight: 700; line-height: 1.5; border-radius: 6px; padding: 2px 8px; }
 .project-deadline-count.overdue { color: #fff; background: #c51111; }
 .project-deadline-count.warning { color: #392800; background: #ffe047; }
 .task-item[data-status='overdue'] .task-checkbox[aria-checked='false'] span {
