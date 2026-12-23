@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
 import ActionMenu from './ActionMenu.jsx'
 import { activateOnKeyboard } from '../utils/accessibility.js'
@@ -58,6 +59,18 @@ export default function ProjectCard({
   const hasOverdue = overdueCount > 0
   const hasWarning = warningCount > 0
   const isCollapsed = collapsed || false
+  // Keep the rows mounted only while the closing transition is visible.
+  const [closingRows, setClosingRows] = useState(false)
+  useEffect(() => {
+    if (!isCollapsed) {
+      setClosingRows(true)
+      return
+    }
+    if (!closingRows) return
+    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350
+    const timer = window.setTimeout(() => setClosingRows(false), delay)
+    return () => window.clearTimeout(timer)
+  }, [isCollapsed, closingRows])
   const noteOpen = newProjNote[project.id + '_open']
   const alertStatus = hasOverdue ? 'overdue' : hasWarning ? 'warning' : undefined
 
@@ -85,9 +98,15 @@ export default function ProjectCard({
       id={`project-${project.id}`}
       className={`project-card neu-card${highlighted ? ' ft-project-highlight' : ''}`}
       data-alert={alertStatus}
+      data-open={!isCollapsed}
       style={{ '--project-color': project.color }}
     >
-      <div className="ft-proj-header">
+      <div
+        className="ft-proj-header"
+        onClick={(event) => {
+          if (!event.target.closest('button, .ft-proj-actions')) onToggleCollapse(project.id)
+        }}
+      >
         <div className="project-identity">
           <span className="project-mark">
             <Icon name="folder" size={21} />
@@ -398,7 +417,13 @@ export default function ProjectCard({
       )}
 
       {/* Lista mixta */}
-      {!isCollapsed && (
+      <div
+        className="project-details"
+        aria-hidden={isCollapsed}
+        inert={isCollapsed ? '' : undefined}
+      >
+        <div className="project-details-inner">
+        {(!isCollapsed || closingRows) && (
         <div className="project-items">
           {mixedItems.length === 0 && (
             <div
@@ -548,9 +573,12 @@ export default function ProjectCard({
             )
           })}
         </div>
-      )}
+        )}
+        </div>
+      </div>
 
-      {isCollapsed && (
+      <div className="project-summary-wrap" aria-hidden={!isCollapsed}>
+        <div>
         <div className="project-summary">
           <span>
             <Icon name="tasks" size={13} />
@@ -581,7 +609,8 @@ export default function ProjectCard({
             </span>
           )}
         </div>
-      )}
+        </div>
+      </div>
     </div>
   )
 }

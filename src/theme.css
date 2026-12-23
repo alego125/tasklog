@@ -1661,10 +1661,10 @@ svg {
   border-radius: 10px 10px 0 0;
 }
 .project-card[data-alert] .project-subtitle,
-.project-card[data-alert] > .project-summary {
+.project-card[data-alert] .project-summary {
   color: var(--text-primary);
 }
-.project-card[data-alert] > .project-summary {
+.project-card[data-alert] .project-summary {
   border-top-color: color-mix(in srgb, var(--project-alert-color) 25%, transparent);
 }
 
